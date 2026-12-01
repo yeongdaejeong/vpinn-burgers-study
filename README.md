@@ -1,12 +1,13 @@
 # VPINN Burgers study
 
-단위원 정상 문제와 원호관 정상·시간 의존 문제에서 2차원 벡터 Burgers 방정식을 비교한 노트북과 한국어 HTML 결과입니다.
+단위원과 원호관의 정상·시간 의존 문제에서 2차원 벡터 Burgers 방정식을 비교한 노트북과 한국어 HTML 결과입니다.
 
 - **HTML:** https://yeongdaejeong.github.io/vpinn-burgers-study/
 - **노트북:** [VPINN_sampling_study.ipynb](VPINN_sampling_study.ipynb)
 
 ## HTML 결과 바로가기
 
+- [시간 의존 단위원 · VAE–VPINN–CN, P3 FEM 및 PINNsFormer 통합 발표](https://yeongdaejeong.github.io/vpinn-burgers-study/disk_vae_vpinn_cn/presentation.html) · [발표 대본](https://yeongdaejeong.github.io/vpinn-burgers-study/disk_vae_vpinn_cn/presenter_notes.html)
 - [원호관 종합 보고서 · 정상 및 시간 의존 VPINN·PINN과 P3 비교](https://yeongdaejeong.github.io/vpinn-burgers-study/arc_tube/arc_tube_experiment_report.html)
 - [원호관 적분점 배치 · 전체 10개 및 2034 제외 9개 시드](https://yeongdaejeong.github.io/vpinn-burgers-study/arc_tube/index.html)
 - [단위원 종합 보고서 · VPINN 실험](https://yeongdaejeong.github.io/vpinn-burgers-study/index.html)
@@ -57,3 +58,13 @@ HTML의 그림·CSS·JavaScript·CSV와 노트북에 필요한 모델·참조 �
 [HTML 보고서](https://yeongdaejeong.github.io/vpinn-burgers-study/arc_tube/index.html) · [출력이 포함된 노트북](arc_tube/p8_sampling.ipynb) · [시드별 통계](arc_tube/replication/sensitivity_summary.csv)
 
 네 적분점 배치와 열 개 시드에서 P3 참고해 대비 벡터해의 표본 최대오차를 비교합니다.
+
+## 시간 의존 단위원 Burgers 실험
+
+[실행 출력이 포함된 통합 노트북](disk_vae_vpinn_cn/comparison.ipynb) · [발표 슬라이드](https://yeongdaejeong.github.io/vpinn-burgers-study/disk_vae_vpinn_cn/presentation.html) · [질문별 발표 대본](https://yeongdaejeong.github.io/vpinn-burgers-study/disk_vae_vpinn_cn/presenter_notes.html)
+
+단위원에서 정지 초기조건과 영 경계조건을 갖는 2차원 벡터 Burgers 방정식을 풀고, 같은 외력과 시각에서 P3 FEM 기준해와 비교합니다. 발표의 **학습 결과**에는 원본 여섯 질문과 추가 여섯 질문이 있습니다. **원판·단면**에서는 외력, 시드, 시각, 속도 성분과 단면 위치를 바꿔 기준해와 예측을 겹쳐 볼 수 있습니다.
+
+같은 조건부 VPINN을 학습한 세 시드에서 미학습 외력 25개의 최종 상대오차는 직접 계수 1.52%, PCA 2.12%, VAE 2.23%였습니다. PINNsFormer는 같은 원판 문제에서 3.01%였으며, 조건부 VPINN과 입력 방식 및 학습 예산이 다릅니다.
+
+노트북을 내려받아 Jupyter에서 열면 표와 그림을 볼 수 있습니다. 마지막 셀의 기본값 `RUN = set()`은 내장 파일을 검증합니다. 계산을 반복하려면 노트북 마지막 절의 실행 목록에서 원하는 실험을 선택합니다.
