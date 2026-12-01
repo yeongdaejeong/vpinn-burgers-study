@@ -4,7 +4,7 @@
 
 | 인터뷰 | 실험 질문 | 자료 |
 | --- | --- | --- |
-| Interview 1 | 단위원과 원호관에서 적분점 배치와 시험공간이 VPINN의 정확도에 어떤 영향을 주는가? | [단위원 보고서](https://yeongdaejeong.github.io/vpinn-burgers-study/studies/disk/index.html#interview1) · [원호관 보고서](https://yeongdaejeong.github.io/vpinn-burgers-study/studies/arc_tube/reports/arc_tube_experiment_report.html) · [단위원 노트북](studies/disk/VPINN_sampling_study.ipynb) |
+| Interview 1 | 적분 규칙과 시험공간은 단위원의 해 오차에, 점성과 도메인은 관 안의 압축층 예측에 어떤 영향을 주는가? | [단위원 종합 보고서](https://yeongdaejeong.github.io/vpinn-burgers-study/studies/disk/index.html#interview1) · [직선관·원호관 종합 보고서](https://yeongdaejeong.github.io/vpinn-burgers-study/studies/arc_tube/reports/arc_tube_experiment_report.html#tube-overview) |
 | Interview 2 | 시간 의존 단위원에서 외력 표현과 CN 단계별 학습이 속도장 오차에 어떤 영향을 주는가? | [VAE–VPINN–CN 발표 슬라이드](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/presentation.html) · [실행 노트북](interviews/interview_2/comparison.ipynb) |
 
 ## 작업 폴더 구조
@@ -31,19 +31,14 @@ archive/
 
 로컬 작업공간의 `vpinn-burgers-study/`는 이 저장소의 체크아웃이며 `.venv/`는 각 컴퓨터에서 생성하는 가상환경입니다.
 
-## Interview 1 · 단위원과 원호관 VPINN
+## Interview 1 · 단위원과 관로 실험
 
-### HTML 결과 바로가기
+| 종합 보고서 | 수록한 비교 |
+| --- | --- |
+| [단위원](https://yeongdaejeong.github.io/vpinn-burgers-study/studies/disk/index.html#interview1) | Gauss·랜덤 적분, 경계 집중, 시험 차수와 확산계수, 고정 외력 평가 기준, 제조해 질의응답 |
+| [직선관·원호관](https://yeongdaejeong.github.io/vpinn-burgers-study/studies/arc_tube/reports/arc_tube_experiment_report.html#tube-overview) | 직선관의 점성 압축층과 단면, 원호관의 정상·시간 의존 P3 비교, 시험 차수 8의 네 점 배치와 시드별 결과 |
 
-- [원호관 종합 보고서 · 정상 및 시간 의존 VPINN·PINN과 P3 비교](https://yeongdaejeong.github.io/vpinn-burgers-study/studies/arc_tube/reports/arc_tube_experiment_report.html)
-- [원호관 적분점 배치 · 전체 10개 및 2034 제외 9개 시드](https://yeongdaejeong.github.io/vpinn-burgers-study/studies/arc_tube/experiments/p8_sampling/p8_sampling.html)
-- [단위원 종합 보고서 · VPINN 실험](https://yeongdaejeong.github.io/vpinn-burgers-study/studies/disk/index.html)
-- [단위원 · Gauss와 랜덤 적분 비교](https://yeongdaejeong.github.io/vpinn-burgers-study/studies/disk/gauss_comparison.html)
-- [단위원 · Gauss 경계 집중 배치 비교](https://yeongdaejeong.github.io/vpinn-burgers-study/studies/disk/boundary_gauss_comparison.html)
-- [단위원 · 시험 차수와 확산계수 결과표](https://yeongdaejeong.github.io/vpinn-burgers-study/studies/disk/degree_epsilon/report_tables.html)
-- [단위원 · 원본 실험 질의응답](https://yeongdaejeong.github.io/vpinn-burgers-study/studies/disk/qa_original.html)
-
-[원호관 종합 노트북](studies/arc_tube/reports/curved_tube_riemann_p3.ipynb) · [원호관 배치 실험 노트북](studies/arc_tube/experiments/p8_sampling/p8_sampling.ipynb)
+실행 노트북은 [Interview 1 제출 파일 목록](interviews/interview_1/README.md)에 모았습니다.
 
 ### 내용
 
@@ -82,7 +77,7 @@ HTML의 그림·CSS·JavaScript·CSV와 노트북에 필요한 모델·참조 �
 
 ### 원호관 점성 Burgers 추가 실험
 
-[HTML 보고서](https://yeongdaejeong.github.io/vpinn-burgers-study/studies/arc_tube/experiments/p8_sampling/p8_sampling.html) · [출력이 포함된 노트북](studies/arc_tube/experiments/p8_sampling/p8_sampling.ipynb) · [시드별 통계](studies/arc_tube/experiments/p8_sampling/replication/sensitivity_summary.csv)
+[출력이 포함된 노트북](studies/arc_tube/experiments/p8_sampling/p8_sampling.ipynb) · [시드별 통계](studies/arc_tube/experiments/p8_sampling/replication/sensitivity_summary.csv)
 
 네 적분점 배치와 열 개 시드에서 P3 참고해 대비 벡터해의 표본 최대오차를 비교합니다.
 

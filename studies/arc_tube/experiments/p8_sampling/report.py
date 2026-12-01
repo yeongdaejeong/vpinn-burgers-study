@@ -127,17 +127,27 @@ $$c_k=s_i+(s_{i+1}-s_i)\frac{0.5-q_i}{q_{i+1}-q_i}.$$
         n.cells.append(nb.v4.new_markdown_cell('독립 약형 잔차는 공통 시험 차수 30·공간 160×56·시간 256점에서 계산한 쌍대노름 제곱이다. 강형 RMS와 P3 대비 해 오차는 일곱 시각에서 평가한다. H1은 공간 기울기의 상대 seminorm, 최대오차는 유한 표본의 절대 최대다. 위치 오차는 최종 시각의 유일한 중심선 하향 통과를 사용한다.'))
         append_results(n)
     path=ROOT/'p8_sampling.ipynb';nb.write(n,path)
-    body,_=HTMLExporter().from_notebook_node(n);(ROOT/'p8_sampling.html').write_text(body,encoding='utf-8')
+    body,_=HTMLExporter().from_notebook_node(n)
     if len(rows)==20:
         with (ROOT/'results.csv').open('w',newline='',encoding='utf-8-sig') as out:
             w=csv.DictWriter(out,fieldnames=rows[0]);w.writeheader();w.writerows(rows)
         main=ROOT.parents[1]/'reports'/'arc_tube_experiment_report.html'
         soup=BeautifulSoup(main.read_text(encoding='utf-8'),'html.parser')
         prev=soup.find(id='p8-sampling-extra')
-        if prev:prev.decompose()
         sec=soup.new_tag('section',id='p8-sampling-extra');sub=BeautifulSoup(body,'html.parser')
-        for el in sub.select('.jp-CodeCell .jp-InputArea'):el.decompose()
-        sec.append(sub.main or sub.body);(soup.main or soup.body).append(sec)
+        display_cells=sub.select('.jp-CodeCell .jp-InputArea')
+        cells=soup.new_tag('details',id='p8-display-code')
+        label=soup.new_tag('summary')
+        label.string='그림을 표시한 노트북 셀'
+        cells.append(label)
+        for el in display_cells:
+            code=el.find('pre')
+            if code:cells.append(code.extract())
+            el.decompose()
+        sec.append(sub.main or sub.body)
+        if display_cells:sec.append(cells)
+        if prev:prev.replace_with(sec)
+        else:(soup.main or soup.body).append(sec)
         nav=soup.select_one('#report-nav')
         if nav and not nav.find(href='#p8-sampling-extra'):
             link=soup.new_tag('a',href='#p8-sampling-extra');link.string='추가 실험 · p=8 압축층 집중 배치';nav.append(link)

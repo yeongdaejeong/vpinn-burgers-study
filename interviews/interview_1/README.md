@@ -2,9 +2,9 @@
 
 | 자료 | 파일 |
 | --- | --- |
-| 발표 자료 | [실험별 발표 목차](index.html) |
+| 종합 보고서 1 | [단위원 · 적분 규칙, 시험공간, 고정 외력](https://yeongdaejeong.github.io/vpinn-burgers-study/studies/disk/index.html#interview1) |
+| 종합 보고서 2 | [직선관·원호관 · 압축층과 P3 비교](https://yeongdaejeong.github.io/vpinn-burgers-study/studies/arc_tube/reports/arc_tube_experiment_report.html#tube-overview) |
 | Interview 1 통합 노트북 | [VPINN 실행본](vpinn_integrated.ipynb) |
-| 평가 안내 | [고정 외력과 FEM 비교 방법](fixed_forcing_notes.html) |
 | 단위원 | [적분점 배치 노트북](../../studies/disk/VPINN_sampling_study.ipynb) |
 | 직선관 | [점성 Burgers 노트북](../../studies/straight_tube/viscous_2d_burgers_vpinn.ipynb) |
 | 원호관 | [종합 노트북](../../studies/arc_tube/reports/curved_tube_riemann_p3.ipynb) · [p8 노트북](../../studies/arc_tube/experiments/p8_sampling/p8_sampling.ipynb) |

@@ -4,3 +4,8 @@ plugins: []
 exclude:
   - tools/
   - vendor/
+  # These HTML fragments are read locally by the executed notebook and its builders.
+  - studies/disk/gauss_comparison.html
+  - studies/disk/boundary_gauss_comparison.html
+  - studies/disk/degree_epsilon/report_tables.html
+  - studies/disk/qa_original.html
