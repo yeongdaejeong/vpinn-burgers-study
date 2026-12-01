@@ -1,0 +1,243 @@
+{
+  "protocol": "arc-gauss-time-v1",
+  "spec": {
+    "method": "vpinn",
+    "system": "transient",
+    "p": 8,
+    "nu": 0.02,
+    "adam": 3000,
+    "lbfgs": 1500,
+    "rule": "global128",
+    "seed": 2034
+  },
+  "key": "global128_transient_vpinn_nu0.02_p8_s2034_a3000_b1500",
+  "preparation_seconds": 0.3471224999993865,
+  "adam_seconds": 97.48067970000011,
+  "lbfgs_seconds": 322.90368860000126,
+  "train_seconds": 420.38436830000137,
+  "actual_adam": 3000,
+  "actual_lbfgs": 1500,
+  "closure_calls": 1531,
+  "lbfgs_continued_from_1500": false,
+  "final_gradient_max": 0.005725356836880596,
+  "history": [
+    {
+      "phase": "Adam",
+      "iteration": 1,
+      "seconds": 0.034686799999690265,
+      "physics": 0.024882995217461817,
+      "boundary": 0.06117416460209627,
+      "initial": 0.20385955504439515,
+      "total": 26.528254959866604
+    },
+    {
+      "phase": "Adam",
+      "iteration": 250,
+      "seconds": 8.16685839999991,
+      "physics": 0.031087693331458565,
+      "boundary": 0.005555706385575075,
+      "initial": 0.038509443525324726,
+      "total": 4.437602684421439
+    },
+    {
+      "phase": "Adam",
+      "iteration": 500,
+      "seconds": 16.289600599999176,
+      "physics": 0.04214391111814029,
+      "boundary": 0.0028930514066649315,
+      "initial": 0.025984024745606793,
+      "total": 2.929851526345313
+    },
+    {
+      "phase": "Adam",
+      "iteration": 750,
+      "seconds": 24.406562799998937,
+      "physics": 0.03755386232608452,
+      "boundary": 0.0021111446269990106,
+      "initial": 0.013922432479209644,
+      "total": 1.6409115729469501
+    },
+    {
+      "phase": "Adam",
+      "iteration": 1000,
+      "seconds": 32.53322180000032,
+      "physics": 0.0329217991290069,
+      "boundary": 0.0014779302311025983,
+      "initial": 0.009467987515785264,
+      "total": 1.1275135738177933
+    },
+    {
+      "phase": "Adam",
+      "iteration": 1250,
+      "seconds": 40.68350289999944,
+      "physics": 0.02488129567005358,
+      "boundary": 0.0010704916047222406,
+      "initial": 0.00695945009147741,
+      "total": 0.8278754652900185
+    },
+    {
+      "phase": "Adam",
+      "iteration": 1500,
+      "seconds": 48.80968600000051,
+      "physics": 0.020895243353708192,
+      "boundary": 0.001049999608832422,
+      "initial": 0.006015364823810459,
+      "total": 0.7274316866179962
+    },
+    {
+      "phase": "Adam",
+      "iteration": 1750,
+      "seconds": 56.92651189999924,
+      "physics": 0.01684707656452069,
+      "boundary": 0.0013692100598467663,
+      "initial": 0.0052692590880720445,
+      "total": 0.6806939913564019
+    },
+    {
+      "phase": "Adam",
+      "iteration": 2000,
+      "seconds": 65.04548909999903,
+      "physics": 0.012199815987582198,
+      "boundary": 0.001445143375233027,
+      "initial": 0.00446620314593979,
+      "total": 0.6033344681048639
+    },
+    {
+      "phase": "Adam",
+      "iteration": 2250,
+      "seconds": 73.23283730000003,
+      "physics": 0.009838936876271097,
+      "boundary": 0.0009606070484596359,
+      "initial": 0.003945377662531005,
+      "total": 0.5004374079753352
+    },
+    {
+      "phase": "Adam",
+      "iteration": 2500,
+      "seconds": 81.28340690000005,
+      "physics": 0.008677239552561927,
+      "boundary": 0.0008365757241122255,
+      "initial": 0.0036974854544928014,
+      "total": 0.4620833574130646
+    },
+    {
+      "phase": "Adam",
+      "iteration": 2750,
+      "seconds": 89.3308347000002,
+      "physics": 0.007660746047021025,
+      "boundary": 0.0009576041234627058,
+      "initial": 0.003138056661887868,
+      "total": 0.4172268245820784
+    },
+    {
+      "phase": "Adam",
+      "iteration": 3000,
+      "seconds": 97.38906610000049,
+      "physics": 0.005660238358978215,
+      "boundary": 0.0011084928659423968,
+      "initial": 0.002940926600771932,
+      "total": 0.4106021850304111
+    },
+    {
+      "phase": "LBFGS",
+      "closure": 100,
+      "seconds": 118.58602600000086,
+      "total": 0.15926269959185949
+    },
+    {
+      "phase": "LBFGS",
+      "closure": 200,
+      "seconds": 139.91984180000145,
+      "total": 0.0874077437524853
+    },
+    {
+      "phase": "LBFGS",
+      "closure": 300,
+      "seconds": 161.12310440000147,
+      "total": 0.05319403935998974
+    },
+    {
+      "phase": "LBFGS",
+      "closure": 400,
+      "seconds": 182.01078400000188,
+      "total": 0.039063750908027044
+    },
+    {
+      "phase": "LBFGS",
+      "closure": 500,
+      "seconds": 202.7376673000017,
+      "total": 0.027600396420959586
+    },
+    {
+      "phase": "LBFGS",
+      "closure": 600,
+      "seconds": 223.4469861000016,
+      "total": 0.021389290786578787
+    },
+    {
+      "phase": "LBFGS",
+      "closure": 700,
+      "seconds": 244.17331720000038,
+      "total": 0.01685970076143812
+    },
+    {
+      "phase": "LBFGS",
+      "closure": 800,
+      "seconds": 265.1437018000015,
+      "total": 0.01460645003685128
+    },
+    {
+      "phase": "LBFGS",
+      "closure": 900,
+      "seconds": 286.0850932000012,
+      "total": 0.013190807311505605
+    },
+    {
+      "phase": "LBFGS",
+      "closure": 1000,
+      "seconds": 306.96987850000187,
+      "total": 0.012327502772574207
+    },
+    {
+      "phase": "LBFGS",
+      "closure": 1100,
+      "seconds": 328.29376800000136,
+      "total": 0.010807407977484154
+    },
+    {
+      "phase": "LBFGS",
+      "closure": 1200,
+      "seconds": 349.61462010000105,
+      "total": 0.009768941780920491
+    },
+    {
+      "phase": "LBFGS",
+      "closure": 1300,
+      "seconds": 370.9334765000003,
+      "total": 0.009204560028448865
+    },
+    {
+      "phase": "LBFGS",
+      "closure": 1400,
+      "seconds": 392.1689191000005,
+      "total": 0.008746864147944894
+    },
+    {
+      "phase": "LBFGS",
+      "closure": 1500,
+      "seconds": 413.6502270000019,
+      "total": 0.00842050146402838
+    }
+  ],
+  "final": {
+    "physics": 0.0012916871648329378,
+    "boundary": 4.997499699725522e-06,
+    "initial": 6.557759961353044e-05,
+    "total": 0.008349197096158535
+  },
+  "gram_condition": 1286.0882998001166,
+  "parameters": 2306,
+  "adam_time_rule": "deterministic cyclic Gauss slices",
+  "lbfgs_time_rule": "all Gauss slices",
+  "time_nodes": 8
+}

@@ -1,0 +1,6 @@
+# Preserve old public URLs while keeping study files in their canonical folders.
+theme: null
+plugins: []
+exclude:
+  - tools/
+  - vendor/
