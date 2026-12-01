@@ -1,9 +1,21 @@
 # VPINN Burgers study
 
-단위원의 정상상태 2차원 벡터 Burgers 방정식에 대한 VPINN 노트북과 한국어 HTML 자료입니다.
+단위원 정상 문제와 원호관 정상·시간 의존 문제에서 2차원 벡터 Burgers 방정식을 비교한 노트북과 한국어 HTML 결과입니다.
 
 - **HTML:** https://yeongdaejeong.github.io/vpinn-burgers-study/
 - **노트북:** [VPINN_sampling_study.ipynb](VPINN_sampling_study.ipynb)
+
+## HTML 결과 바로가기
+
+- [원호관 종합 보고서 · 정상 및 시간 의존 VPINN·PINN과 P3 비교](https://yeongdaejeong.github.io/vpinn-burgers-study/arc_tube/arc_tube_experiment_report.html)
+- [원호관 적분점 배치 · 전체 10개 및 2034 제외 9개 시드](https://yeongdaejeong.github.io/vpinn-burgers-study/arc_tube/index.html)
+- [단위원 종합 보고서 · VPINN 실험](https://yeongdaejeong.github.io/vpinn-burgers-study/index.html)
+- [단위원 · Gauss와 랜덤 적분 비교](https://yeongdaejeong.github.io/vpinn-burgers-study/gauss_comparison.html)
+- [단위원 · Gauss 경계 집중 배치 비교](https://yeongdaejeong.github.io/vpinn-burgers-study/boundary_gauss_comparison.html)
+- [단위원 · 시험 차수와 확산계수 결과표](https://yeongdaejeong.github.io/vpinn-burgers-study/degree_epsilon/report_tables.html)
+- [단위원 · 원본 실험 질의응답](https://yeongdaejeong.github.io/vpinn-burgers-study/qa_original.html)
+
+[원호관 종합 노트북](arc_tube/curved_tube_riemann_p3.ipynb) · [원호관 배치 실험 노트북](arc_tube/p8_sampling.ipynb)
 
 ## 내용
 
