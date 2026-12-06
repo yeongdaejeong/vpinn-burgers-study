@@ -11,7 +11,7 @@ h1,h2,h3,p,button{word-break:keep-all;overflow-wrap:break-word}.scroll{max-width
 .question-picker{display:grid;grid-template-columns:auto minmax(0,max-content) auto;align-items:center;justify-content:start;gap:6px 8px}
 .question-arrows{display:flex;gap:3px}
 .question-arrows button{width:36px;height:36px;padding:0;font-size:1.4rem;line-height:1}
-.question-arrows button:disabled{opacity:.35;cursor:default}
+#play:disabled,.question-arrows button:disabled{opacity:.35;cursor:default}
 @media(max-width:600px){.question-picker{grid-template-columns:minmax(0,1fr) auto}.question-picker label{grid-column:1/-1}}
 #storyControls[hidden]{display:none}
 #studyPager:not([hidden]){display:flex;justify-content:flex-end;align-items:center;gap:10px;border-top:1px solid var(--hair);margin-top:1rem;padding-top:.8rem}
@@ -103,7 +103,30 @@ function rgb(z,err){let a=err?[255,249,222]:[245,247,248],b=err?[144,32,34]:z<0?
 function map(id,a,lim,err,cut){let can=$(id),g=can.getContext('2d'),lo=19,size=230,dx=size/64;g.clearRect(0,0,270,270);g.save();g.beginPath();g.arc(lo+size/2,lo+size/2,size/2,0,Math.PI*2);g.clip();g.fillStyle=rgb(0,err);g.fillRect(lo,lo,size,size);for(let j=0;j<65;j++)for(let i=0;i<65;i++){const k=idx[j*65+i];if(k<0)continue;g.fillStyle=rgb(a[k]/lim,err);g.fillRect(lo+(i-.5)*dx,lo+(64-j-.5)*dx,dx+.24,dx+.24)}g.beginPath();g.setLineDash([4,3]);g.lineWidth=2;g.strokeStyle='#171717';g.moveTo(lo+(cut+32)*dx,lo);g.lineTo(lo+(cut+32)*dx,lo+size);g.stroke();g.restore();g.strokeStyle='#516b79';g.beginPath();g.arc(lo+size/2,lo+size/2,size/2,0,Math.PI*2);g.stroke();g.font='13px sans-serif';g.fillStyle='#28465d';g.fillText('y',131,14);g.fillText('x',254,138);g.fillText('−1',10,263);g.fillText('0',131,263);g.fillText('1',245,263)}
 function profile(a,b,ix,c){let can=$('profile'),g=can.getContext('2d'),h=Math.sqrt(1-(ix/32)**2),data=[[-h,0,0]];for(let iy=-32;iy<=32;iy++){let k=idx[(iy+32)*65+ix+32];if(k>=0)data.push([iy/32,a[k],b[k]])}data.push([h,0,0]);let top=Math.max(.001,...data.flatMap(d=>d.slice(1))),bottom=Math.min(-.001,...data.flatMap(d=>d.slice(1)));let X=y=>60+(y+1)*400,Y=v=>159-(v-bottom)/(top-bottom)*134;g.clearRect(0,0,900,205);g.font='14px sans-serif';for(let j=0;j<4;j++){let v=bottom+(top-bottom)*j/3;g.fillStyle='#3e596c';g.fillText(num(v,3),5,Y(v)+4);g.strokeStyle='#d1dade';g.beginPath();g.moveTo(60,Y(v));g.lineTo(860,Y(v));g.stroke()}for(const [k,col,dash] of [[1,'#12568b',[]],[2,'#b24919',[9,5]]]){g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=2.7;g.beginPath();data.forEach((d,i)=>i?g.lineTo(X(d[0]),Y(d[k])):g.moveTo(X(d[0]),Y(d[k])));g.stroke()}g.setLineDash([]);for(let y of [-1,-.5,0,.5,1])g.fillText(y,X(y)-5,185);g.fillText('y',880,185)}
 function draw(){let m=$('model').value,s=$('seed').value,f=$('case').value,t=+$('time').value,c=+$('component').value,x=+$('cut').value,a=series('p3_'+f,t,c),b=series(m+'_'+s+'_'+f,t,c),e=a.map((v,i)=>Math.abs(v-b[i])),max=Math.max(...a.map(Math.abs),...b.map(Math.abs)),em=Math.max(...e);map('refMap',a,max||1,false,x);map('predMap',b,max||1,false,x);map('errMap',e,em||1,true,x);profile(a,b,x,c);$('cutVal').textContent=num(x/32,4);$('cutTitle').textContent='x = '+num(x/32,4)+'에서의 '+['수평 속도 u','수직 속도 v','속력 |U|'][c];$('predCaption').textContent=names[m]+' · 예측';$('scales').textContent='속도 색 범위  파랑 −'+num(max)+' / 흰색 0 / 주황 +'+num(max)+'    ·    절대 차이 색 범위  연노랑 0 / 진한 빨강 '+num(em,4)}
-ids.forEach(i=>$(i).onchange=draw);$('cut').oninput=draw;function stopPlay(){clearInterval(timer);timer=null;$('play').textContent='시간 재생'}$('play').onclick=()=>{if(timer){stopPlay();return}$('play').textContent='재생 정지';timer=setInterval(()=>{$('time').value=(+$('time').value+1)%5;draw()},750)};
+const fieldTime=$('time');
+function atFinalTime(){return fieldTime.selectedIndex===fieldTime.options.length-1}
+function stopPlay(){
+  clearInterval(timer);
+  timer=null;
+  $('play').textContent='시간 재생';
+  $('play').disabled=atFinalTime();
+  $('play').title=atFinalTime()?'재생하려면 이전 시각을 선택하세요.':'';
+}
+ids.forEach(i=>$(i).onchange=draw);
+fieldTime.onchange=()=>{
+  if(atFinalTime() || !timer) stopPlay();
+  draw();
+};
+$('cut').oninput=draw;
+$('play').onclick=()=>{
+  if(timer || atFinalTime()){stopPlay();return}
+  $('play').textContent='재생 정지';
+  timer=setInterval(()=>{
+    fieldTime.selectedIndex++;
+    draw();
+    if(atFinalTime()) stopPlay();
+  },750);
+};
 </script><script>
 const storyIndex=new Map(D.stories.map((s,i)=>[s.title,i]));
 const questionById=new Map(D.questions.map(q=>[q.id,q]));
