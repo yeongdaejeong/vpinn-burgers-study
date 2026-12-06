@@ -170,5 +170,5 @@ for tag,name in methods.items():
             if j<12:add(r'\addlinespace[3pt]')
         add(r'\bottomrule\end{tabular}\end{center}')
 add(r'\end{document}')
-(D/'viscous-layers-en.tex').write_text('\n'.join(out),encoding='utf8')
+(D/'channel-viscous-layer-report-en.tex').write_text('\n'.join(out),encoding='utf8')
 

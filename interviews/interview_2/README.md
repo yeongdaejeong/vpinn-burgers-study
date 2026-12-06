@@ -1,8 +1,8 @@
 # Interview 2 · VAE–VPINN–Crank–Nicolson
 
-**처음 보는 외력을 주었을 때, 충분히 좋은 속도장을 얻어낼 수 있는가?** 단위원판의 2차원 점성 Burgers 방정식에서 외력 표현, 한 시간 단계를 푸는 정확도, 이전 단계에서 전달된 오차를 각각 검사합니다. [발표 슬라이드 열기](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/presentation.html) · [실행 결과 노트북](comparison.ipynb) · [발표자 대본](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/presenter_notes.html)
+**처음 보는 외력을 주었을 때, 충분히 좋은 속도장을 얻어낼 수 있는가?** 단위원판의 2차원 점성 Burgers 방정식에서 외력 표현, 한 시간 단계를 푸는 정확도, 이전 단계에서 전달된 오차를 각각 검사합니다. [발표 슬라이드 열기](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/disk-forcing-slides-ko.html) · [실행 결과 노트북](disk-forcing-results.ipynb)
 
-직사각형 채널 후속 실험의 발표, 영어 보고서, 한국어 수식 해설과 대본은 아래 [점성층 예측 자료 목록](#직사각형-채널의-점성층-예측)에 모았습니다.
+직사각형 채널 후속 실험의 발표, 영어 보고서, 한국어 수식 해설은 아래 [점성층 예측 자료 목록](#직사각형-채널의-점성층-예측)에 모았습니다.
 
 ## 문제와 평가 조건
 
@@ -35,23 +35,22 @@
 
 ## 노트북 사용
 
-1. 저장된 표와 그림은 [통합 노트북](comparison.ipynb)에서 바로 읽을 수 있습니다. 시드별 수치가 필요하면 발표의 **전체 수치** 탭에서 조건을 검색하고 CSV로 저장하세요.
+1. 저장된 표와 그림은 [통합 노트북](disk-forcing-results.ipynb)에서 바로 읽을 수 있습니다. 시드별 수치가 필요하면 발표의 **전체 수치** 탭에서 조건을 검색하고 CSV로 저장하세요.
 2. Jupyter에서 **이 노트북만으로 계산 다시 실행하기** 절의 기본값 `RUN = set()`은 내장 파일을 검증합니다. 해당 절에 안내된 실험 이름을 선택하면 작업 폴더의 `p3_reproduction/`에 재현 결과를 기록합니다.
 3. 마지막 **초기 경계층과 Backward Euler–VAE** 절은 저장된 원자료를 집계합니다. 이 절의 전체 재학습은 별도 옵션인 `RETRAIN_BOUNDARY`로 제어하며 기본값은 `False`입니다.
 
 ## 직사각형 채널의 점성층 예측
 
-길이 4, 높이 2인 채널에서 매끄러운 포물선 유입을 유지하고 위아래 벽에는 무미끄럼 조건, 오른쪽에는 개방 출구 조건을 둡니다. 점성계수는 0.035입니다. 내부 외력의 수평·수직 세기를 바꾸면 속도 성분마다 가파른 압축이 나타날 수 있습니다. 여기서 shock은 폭이 유한한 점성층입니다. 네 제외 외력의 두 세기 $(a,b)$는 완만 $(0.15,0.15)$, 수평층 $(1.25,0.15)$, 수직층 $(0.15,2.20)$, 두 층 $(2.50,2.20)$입니다. [시스템 구성과 채널 도식](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/viscous-layers-talk.html#channel-system)
+길이 4, 높이 2인 채널에서 매끄러운 포물선 유입을 유지하고 위아래 벽에는 무미끄럼 조건, 오른쪽에는 개방 출구 조건을 둡니다. 점성계수는 0.035입니다. 내부 외력의 수평·수직 세기를 바꾸면 속도 성분마다 가파른 압축이 나타날 수 있습니다. 여기서 shock은 폭이 유한한 점성층입니다. 네 제외 외력의 두 세기 $(a,b)$는 완만 $(0.15,0.15)$, 수평층 $(1.25,0.15)$, 수직층 $(0.15,2.20)$, 두 층 $(2.50,2.20)$입니다. [시스템 구성과 채널 도식](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/channel-viscous-layer-slides-ko.html#channel-system)
 
-**예측과 평가.** 인코더는 13 × 5개 지점에서 측정한 외력 두 성분을 두 잠재좌표로 압축합니다. 속도 모델은 9개 학습 외력에서 초기장부터 12개 CN 단계를 풀고, 각 단계는 직전 예측을 이어받습니다. 제외 외력의 P3 해는 평가 기준입니다. 수평 단면에서는 $-\partial_xu$, 수직 단면에서는 $-\partial_yv$를 측정합니다. 피크가 10 이상이고 두 반높이 교차점 사이의 폭이 0.15 이하인 첫 출력 시각을 비교합니다. 이어 위치·폭·최대 압축률·속도 단차와, 단면 밖까지 포함한 $u,v,U$의 네 상대 노름을 평가합니다. [관측 대상과 판정 기준](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/viscous-layers-talk.html#observation-targets)
+**예측과 평가.** 인코더는 13 × 5개 지점에서 측정한 외력 두 성분을 두 잠재좌표로 압축합니다. 속도 모델은 9개 학습 외력에서 초기장부터 12개 CN 단계를 풀고, 각 단계는 직전 예측을 이어받습니다. 제외 외력의 P3 해는 평가 기준입니다. 수평 단면에서는 $-\partial_xu$, 수직 단면에서는 $-\partial_yv$를 측정합니다. 피크가 10 이상이고 두 반높이 교차점 사이의 폭이 0.15 이하인 첫 출력 시각을 비교합니다. 이어 위치·폭·최대 압축률·속도 단차와, 단면 밖까지 포함한 $u,v,U$의 네 상대 노름을 평가합니다. [관측 대상과 판정 기준](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/channel-viscous-layer-slides-ko.html#observation-targets)
 
-**어디까지 개선됐나?** 같은 다섯 시드에서 초기 모델의 최종 벡터 상대 L² 오차는 42.04%, 전 단계 L-BFGS 상한을 400회로 늘리면 25.08%, Combined + Peak에서는 17.90%, Presence에서는 17.55%였습니다. 최초 발생 시각은 Combined + Peak가 양성 20건 중 12건, Presence가 19건에서 P3와 일치했습니다. 두 층 외력의 수평층에서는 Presence가 다섯 시드 모두 제때 검출했지만 당시 평균 폭이 0.0959로 P3의 0.1425보다 좁았습니다. 이 차이가 검출 성공과 속도장 복원을 따로 평가하는 이유입니다. [그림 6과 시드별 비교](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/viscous-layers-en.pdf#page=15)
+**어디까지 개선됐나?** 같은 다섯 시드에서 초기 모델의 최종 벡터 상대 L² 오차는 42.04%, 전 단계 L-BFGS 상한을 400회로 늘리면 25.08%, Combined + Peak에서는 17.90%, Presence에서는 17.55%였습니다. 최초 발생 시각은 Combined + Peak가 양성 20건 중 12건, Presence가 19건에서 P3와 일치했습니다. 두 층 외력의 수평층에서는 Presence가 다섯 시드 모두 제때 검출했지만 당시 평균 폭이 0.0959로 P3의 0.1425보다 좁았습니다. 이 차이가 검출 성공과 속도장 복원을 따로 평가하는 이유입니다. [그림 6과 시드별 비교](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/channel-viscous-layer-report-en.pdf#page=15)
 
 | 찾는 내용 | 자료 |
 | --- | --- |
-| 연구 질문, 실험 조건, 손실을 바꾼 이유와 남은 한계 | [한국어 발표 21장](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/viscous-layers-talk.html#question) |
-| P3 검증, 12개 진단 질문, 시간별 오차와 부록 수치 | [영문 AMS 보고서](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/viscous-layers-en.pdf) |
-| 저장된 예측에서 표와 그림 재현 | [결과 노트북 다운로드](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/viscous-layers-results.ipynb) |
-| Global, Local, Location, Peak, Width, Profile, Presence의 수식과 적용 범위 | [한국어 손실 해설 PDF · 6쪽](../../output/pdf/vpinn-loss-reference-ko.pdf) |
-| 채널 도식과 발표할 때 읽을 한국어 설명 | [발표 대본 노트북](../../rectangle-forcing/synthesis/vpinn-loss-speaker-notes-ko.ipynb) |
+| 연구 질문, 실험 조건, 손실을 바꾼 이유와 남은 한계 | [한국어 발표 21장](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/channel-viscous-layer-slides-ko.html#question) |
+| P3 검증, 12개 진단 질문, 시간별 오차와 부록 수치 | [영문 AMS 보고서](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/channel-viscous-layer-report-en.pdf) |
+| 저장된 예측에서 표와 그림 재현 | [결과 노트북 다운로드](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/channel-viscous-layer-results.ipynb) |
+| Global, Local, Location, Peak, Width, Profile, Presence의 수식과 적용 범위 | [한국어 손실 해설 PDF · 6쪽](../../output/pdf/channel-vpinn-loss-guide-ko.pdf) |
 | 시험함수 수와 반복 예산을 분리한 후속 대조 | [8×5·14×10·24×16 시험공간과 40·400회 비교](../../rectangle-forcing/test_space_budget/README.md) |

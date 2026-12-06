@@ -293,5 +293,5 @@ doc=nb.v4.new_notebook(cells=cells,metadata={'kernelspec':{'name':'python3','dis
 NotebookClient(doc,timeout=120,kernel_name='numerical-pde-ii',resources={'metadata':{'path':str(D)}}).execute()
 assert all(c.execution_count is not None and all(o.output_type!='error' for o in c.outputs) for c in doc.cells if c.cell_type=='code')
 nb.validate(doc)
-nb.write(doc,D/'viscous-layers-results.ipynb')
+nb.write(doc,D/'channel-viscous-layer-results.ipynb')
 

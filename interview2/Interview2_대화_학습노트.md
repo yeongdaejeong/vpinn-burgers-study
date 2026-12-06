@@ -180,7 +180,7 @@ $$
 
 ## 다시 볼 자료
 
-- [인터뷰 2 한국어 이론·발표 가이드 PDF](Interview2_VPINN_CN_VAE_guide_KO.pdf) · [영문 이론 및 실험 보고서 PDF](Interview2_VAE_VPINN_CN_AMS.pdf)
+- 원판 실험의 로컬 이론 자료는 `interview2/disk-vae-vpinn-cn-theory-guide-ko.pdf`(한국어)와 `interview2/disk-vae-vpinn-cn-theory-report-en.pdf`(영어)입니다. [공개 원판 실험 슬라이드](../interviews/interview_2/disk-forcing-slides-ko.html)
 - [원본 VAE–VPINN–CN 노트북](source/VAE_Vector_Burgers2D_VPINN_CrankNicolson_KO.ipynb) · [대응 Python 코드](source/VAE_Vector_Burgers2D_VPINN_CrankNicolson_KO.py)
 - [12개 질문과 P3 결과 해설](p3_update/presentation_data.py) · [설정·시드별 오차표](p3_update/sweep_data/configurations.csv) · [직전 상태 교체 결과](p3_update/sweep_data/branches.csv)
 - [CN 오차 전달 및 P3 없는 학습 개선 슬라이드](presentation/cn-history-ko.html) · [기존 통합 발표](presentation/index.html)

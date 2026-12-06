@@ -5,7 +5,7 @@
 | 인터뷰 | 실험 질문 | 자료 |
 | --- | --- | --- |
 | Interview 1 | 단위원과 원호관에서 적분점 배치와 시험공간이 VPINN의 정확도에 어떤 영향을 주는가? | [단위원 보고서](https://yeongdaejeong.github.io/vpinn-burgers-study/VPINN_sampling_study_20261118/index.html#interview1) · [원호관 보고서](https://yeongdaejeong.github.io/vpinn-burgers-study/curved_tube_p3_vpinn/arc_tube_experiment_report.html) · [단위원 노트북](VPINN_sampling_study_20261118/VPINN_sampling_study.ipynb) |
-| Interview 2 | 시간 의존 단위원에서 외력 표현과 CN 단계별 학습이 속도장 오차에 어떤 영향을 주는가? | [VAE–VPINN–CN 발표 슬라이드](https://yeongdaejeong.github.io/vpinn-burgers-study/interview2/pinnsformer/presentation.html) · [실행 노트북](interview2/pinnsformer/comparison.ipynb) |
+| Interview 2 | 시간 의존 단위원에서 외력 표현과 CN 단계별 학습이 속도장 오차에 어떤 영향을 주는가? | [VAE–VPINN–CN 발표 슬라이드](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/disk-forcing-slides-ko.html) · [실행 노트북](../../interviews/interview_2/disk-forcing-results.ipynb) |
 
 ## 작업 폴더 구조
 
@@ -75,7 +75,7 @@ HTML의 그림·CSS·JavaScript·CSV와 노트북에 필요한 모델·참조 �
 
 ## Interview 2 · 시간 의존 단위원 VAE–VPINN–CN
 
-[실행 출력이 포함된 통합 노트북](interview2/pinnsformer/comparison.ipynb) · [발표 슬라이드](https://yeongdaejeong.github.io/vpinn-burgers-study/interview2/pinnsformer/presentation.html)
+[실행 출력이 포함된 통합 노트북](../../interviews/interview_2/disk-forcing-results.ipynb) · [발표 슬라이드](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/disk-forcing-slides-ko.html)
 
 단위원에서 정지 초기조건과 영 경계조건을 갖는 2차원 벡터 Burgers 방정식을 풀고, 같은 외력과 시각에서 P3 FEM 기준해와 비교합니다. 발표의 **학습 결과**에는 원본 여섯 질문과 추가 여섯 질문이 있습니다. **원판·단면**에서는 외력, 시드, 시각, 속도 성분과 단면 위치를 바꿔 기준해와 예측을 겹쳐 볼 수 있습니다.
 
