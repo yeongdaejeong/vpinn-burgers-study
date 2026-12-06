@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Interview 1 | 적분 규칙과 시험공간은 단위원의 해 오차에, 점성과 도메인은 관 안의 압축층 예측에 어떤 영향을 주는가? | [단위원 종합 보고서](https://yeongdaejeong.github.io/vpinn-burgers-study/studies/disk/index.html#interview1) · [직선관·원호관 종합 보고서](https://yeongdaejeong.github.io/vpinn-burgers-study/studies/arc_tube/reports/arc_tube_experiment_report.html#tube-overview) |
 | Interview 2 | 처음 보는 외력을 주었을 때, 충분히 좋은 속도장을 얻어낼 수 있는가? | [VAE–VPINN–CN 발표 슬라이드](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/presentation.html) · [실행 노트북](interviews/interview_2/comparison.ipynb) |
-| Interview 2 후속 · 직사각형 채널 | 학습에서 제외한 외력이 점성층을 만들 때, 발생 시각과 속도장 기울기를 함께 예측할 수 있는가? | [연구 질문과 손실 설계 발표](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/viscous-layers-talk.html) · [영문 보고서 PDF](interviews/interview_2/viscous-layers-en.pdf) · [실행 결과 노트북](interviews/interview_2/viscous-layers-results.ipynb) |
+| Interview 2 후속 · 직사각형 채널 | 처음 보는 외력이 점성층을 만들 때 어느 성분에서 언제 층이 생기며, 그 뒤의 속도장과 기울기까지 맞는가? | [21장 발표](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/viscous-layers-talk.html#question) · [영문 보고서 PDF](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/viscous-layers-en.pdf) · [결과 노트북 다운로드](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/viscous-layers-results.ipynb) · [한국어 손실 수식 해설](output/pdf/vpinn-loss-reference-ko.pdf) · [발표 대본](rectangle-forcing/synthesis/vpinn-loss-speaker-notes-ko.ipynb) |
 
 ## 작업 폴더 구조
 
@@ -104,4 +104,6 @@ HTML의 그림·CSS·JavaScript·CSV와 노트북에 필요한 모델·참조 �
 
 ### 후속 실험 · 직사각형 채널의 점성층
 
-새 외력에서 점성층이 처음 나타나는 시각과, 그 뒤 속도장·기울기·단면의 정확도를 각각 평가합니다. 단위원 발표와 별도의 자료입니다. [후속 발표](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/viscous-layers-talk.html) · [영문 보고서](interviews/interview_2/viscous-layers-en.pdf) · [결과 노트북](interviews/interview_2/viscous-layers-results.ipynb)
+원판 실험에서 물었던 외력 일반화 문제를, 처음에는 매끄럽다가 내부에 얇은 점성층이 생기는 채널로 확장했습니다. 모델은 65개 지점의 외력 두 성분을 입력받아 수평·수직 속도를 예측합니다. 완만한 외력은 오경보를, 한 성분에만 층이 생기는 두 외력은 성분 구별을, 두 층이 생기는 외력은 동시 복원을 시험합니다. [채널 도식과 입력](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/viscous-layers-talk.html#channel-system) · [관측량과 성공 기준](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/viscous-layers-talk.html#observation-targets)
+
+다섯 시드에서 Presence는 P3가 층을 검출한 20건 중 19건의 최초 출력 시각을 맞혔습니다. 그러나 최종 벡터 속도장의 평균 상대 L² 오차는 17.55%, 기울기를 보는 H¹ 반노름 오차는 63.50%였습니다. 보고서 15쪽은 발생 시각과 네 노름을 함께 보여주고, 18쪽은 중심선 밖으로 관측선을 옮겼을 때 드러나는 오차를 보여줍니다. [발생 시각과 네 노름](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/viscous-layers-en.pdf#page=15) · [속도 단면 비교](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/viscous-layers-en.pdf#page=18) · [발표 자료와 실험별 안내](interviews/interview_2/README.md#직사각형-채널의-점성층-예측)
