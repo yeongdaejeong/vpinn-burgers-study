@@ -7,6 +7,10 @@
 .study-head{border-left:4px solid #237a80;padding:.7rem 1.15rem;background:#e9f2f3}.study-head label,.controls label{flex-wrap:wrap}.study-head label{display:flex;align-items:center;gap:12px}.study-head h2{margin:.7rem 0 .2rem}.study-head p{margin:.25rem 0}.controls select,.study-head select{min-width:0}.controls label,.study-head label{max-width:100%}#betaDetails{margin:1.1rem 0}#betaTable{max-width:960px}#studyPic figure{padding-top:12px;border-top:1px solid var(--hair)}#method table td,#method table th{white-space:normal;text-align:left}.equation{font-family:Cambria,"Malgun Gothic",serif;background:#f1f6f8;padding:.8rem 1rem;font-size:1.08rem}.finding:empty,#studyPic:empty{display:none}.barrow:last-child .bar{background:#2977a4}.signed-track{position:relative;background:linear-gradient(90deg,#edf2f4 49.7%,#8294a0 49.7%,#8294a0 50.3%,#edf2f4 50.3%);height:13px}.signed-track .bar{position:absolute}.signed-track .negative{background:#a74d32}
 h1,h2,h3,p,button{word-break:keep-all;overflow-wrap:break-word}.scroll{max-width:100%}button:focus-visible,select:focus-visible{outline:2px solid #17627f;outline-offset:2px}#home h2{font-size:1.16rem}#home .lead-card h2{font-size:1.4rem}
 @media(max-width:800px){.lead-card{grid-template-columns:1fr}.study-head select{width:100%}.result-grid{grid-template-columns:1fr}}
+#betaPager:not([hidden]){display:flex;justify-content:flex-end;align-items:center;gap:10px;border-top:1px solid var(--hair);margin-top:1rem;padding-top:.8rem}
+#betaPager button{width:44px;height:44px;padding:0;font-size:1.4rem;line-height:1}
+#betaPager button:disabled{opacity:.35;cursor:default}
+#betaPageNumber{font-variant-numeric:tabular-nums}
 </style></head><body><header><small>Numerical PDE II &nbsp; / &nbsp; Interview 2</small><strong>원판 위의 벡터 Burgers 방정식</strong></header><nav id="nav"></nav><main>
 <section id="home">
 <p class="eyebrow">VAE–VPINN–Crank–Nicolson</p>
@@ -30,8 +34,12 @@ h1,h2,h3,p,button{word-break:keep-all;overflow-wrap:break-word}.scroll{max-width
 <section id="study" hidden><h1>학습 결과</h1>
 <div class="study-head"><label>실험 질문<select id="question"></select></label>
 <h2 id="questionHeading"></h2><p id="answer"></p></div>
-<div id="betaDetails" hidden><h3>β만 바꿨을 때의 변화</h3><p class="note">잠재차원 2, σ<sub>obs</sub>=0.1, 세 시드 평균. 마지막 두 열은 학습에 쓰지 않은 외력에서 측정했다.</p><div id="betaTable" class="scroll"></div></div>
-<article><div class="controls"><label>세부 비교 <select id="story"></select></label></div><h2 id="stTitle"></h2><p id="stIntro"></p><div class="controls" id="filters"></div><h3 id="stMetric"></h3><div class="two"><div id="stBars"></div><div id="stTable" class="scroll"></div></div><p id="stNote" class="note"></p><p id="stTake" class="finding"></p><div id="studyPic"></div></article></section>
+<article><div id="betaDetails" hidden><h3>β만 바꿨을 때의 변화</h3><p class="note">잠재차원 2, σ<sub>obs</sub>=0.1, 세 시드 평균. 마지막 두 열은 학습에 쓰지 않은 외력에서 측정했다.</p><div id="betaTable" class="scroll"></div></div>
+<div id="detailPane"><div class="controls"><label>세부 비교 <select id="story"></select></label></div><h2 id="stTitle"></h2><p id="stIntro"></p><div class="controls" id="filters"></div><h3 id="stMetric"></h3><div class="two"><div id="stBars"></div><div id="stTable" class="scroll"></div></div><p id="stNote" class="note"></p><p id="stTake" class="finding"></p><div id="studyPic"></div></div>
+<div id="betaFigure" hidden><h3>잠재차원 × KL 가중치 β에 따른 외력 복원 오차와 속도장 상대오차</h3><div id="betaHeatmap"></div></div>
+<div id="betaPager" role="group" aria-label="KL 가중치 결과 화면 이동" hidden>
+<button type="button" id="betaPrev" aria-label="이전 화면">‹</button><span id="betaPageNumber" aria-live="polite"></span><button type="button" id="betaNext" aria-label="다음 화면">›</button>
+</div></article></section>
 <section id="method" hidden><h1>문제 설정과 기준해 검증</h1>
 <article class="problem"><h2>원판 안에서 두 성분의 속도는 어떻게 변하는가?</h2>
 <p class="equation">∂<sub>t</sub>U + (U · ∇)U − 0.1 ΔU = F, &emsp; F(x,y) = (−a, −b sin(πy))</p>
@@ -95,12 +103,27 @@ for(const q of D.questions){
   $('question').add(new Option(questionNumber(q.id)+' · '+topicNames[q.id],q.id));
   for(const title of q.stories) questionForStory.set(title,q);
 }
+let betaPage=1;
+function showBetaPage(page){
+  betaPage=page;
+  const active=$('question').value==='q1';
+  $('betaDetails').hidden=!active || page!==1;
+  $('detailPane').hidden=active && page!==2;
+  $('betaFigure').hidden=!active || page!==3;
+  $('betaPager').hidden=!active;
+  $('betaPrev').disabled=page===1;
+  $('betaNext').disabled=page===3;
+  $('betaPageNumber').textContent=page+' / 3';
+  if(active && page===3 && !$('betaHeatmap').firstChild) $('betaHeatmap').innerHTML=pic('compress');
+}
+$('betaPrev').onclick=()=>showBetaPage(betaPage-1);
+$('betaNext').onclick=()=>showBetaPage(betaPage+1);
 function chooseQuestion(id,view){
   const q=questionById.get(id);
   $('question').value=id;
   $('questionHeading').textContent=q.label;
   $('answer').textContent=q.answer;
-  $('betaDetails').hidden=id!=='q1';
+  showBetaPage(view ? 2 : 1);
   $('story').replaceChildren();
   for(const title of q.stories){
     const i=storyIndex.get(title);
@@ -113,7 +136,7 @@ $('question').onchange=()=>chooseQuestion($('question').value);
 function story(){const s=D.stories[+$('story').value];$('stTitle').textContent=s.displayTitle;$('stIntro').textContent=s.intro;$('stNote').textContent=s.note;$('filters').innerHTML='';for(const [i,dim] of s.axes.entries()){let opts=[...new Set(s.rows.map(r=>r.filters[i]))];selector('filters','f'+i,dim==='외력 α'?'수평 외력 계수 a':dim,opts.map(x=>[x,x]),s.defaults?.[i]??opts[0]).onchange=chart}chart()}
 function pic(k){let f=D.figures[k];return f?'<figure style="margin:12px 0"><img style="width:100%;max-height:480px;object-fit:contain" src="data:image/png;base64,'+f.img+'" alt="'+safe(f.caption)+'"><figcaption>'+safe(f.caption)+'</figcaption></figure>':''}
 
-function chart(){let s=D.stories[+$('story').value],rows=s.rows.filter(r=>s.axes.every((_,i)=>r.filters[i]==$('f'+i).value));$('stMetric').textContent=s.metric;$('stBars').innerHTML=bars(rows.map(r=>r.label),rows.map(r=>r.mean),s.unit);$('stTable').innerHTML=table(['비교 조건',s.metric,'표본 SD','관측 단위 수'],rows.map(r=>[r.label,num(r.mean,5),r.n>1?num(r.sd,5):'—',r.n]));$('studyPic').innerHTML=s.picture?pic(s.picture):'';$('stTake').textContent=typeof s.take==='string'?s.take:s.take[JSON.stringify(rows[0]?.filters)]||''}
+function chart(){let s=D.stories[+$('story').value],rows=s.rows.filter(r=>s.axes.every((_,i)=>r.filters[i]==$('f'+i).value));$('stMetric').textContent=s.metric;$('stBars').innerHTML=bars(rows.map(r=>r.label),rows.map(r=>r.mean),s.unit);$('stTable').innerHTML=table(['비교 조건',s.metric,'표본 SD','관측 단위 수'],rows.map(r=>[r.label,num(r.mean,5),r.n>1?num(r.sd,5):'—',r.n]));$('studyPic').innerHTML=s.picture && $('question').value!=='q1'?pic(s.picture):'';$('stTake').textContent=typeof s.take==='string'?s.take:s.take[JSON.stringify(rows[0]?.filters)]||''}
 $('story').onchange=story;const dsKeys=Object.keys(D.tables);for(const k of dsKeys)$('dataset').add(new Option(D.tables[k].title,k));let shown=[],pg=0;
 function updateRaw(reset=true){if(reset)pg=0;let t=D.tables[$('dataset').value],q=$('search').value.trim().toLowerCase();shown=t.rows.filter(r=>!q||r.some(v=>String(v).toLowerCase().includes(q)));$('rawMeta').textContent=t.note+'　·　'+shown.length+'행 중 '+(shown.length?pg*50+1:0)+'–'+Math.min(pg*50+50,shown.length);$('rawRows').innerHTML=table(t.columns,shown.slice(pg*50,pg*50+50));$('prevRaw').disabled=!pg;$('nextRaw').disabled=(pg+1)*50>=shown.length}
 $('prevRaw').onclick=()=>{pg--;updateRaw(false)};$('nextRaw').onclick=()=>{pg++;updateRaw(false)};$('dataset').onchange=()=>updateRaw();$('search').oninput=()=>updateRaw();
