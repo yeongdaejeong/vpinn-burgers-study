@@ -4,13 +4,14 @@
 .lead-card{border-top:4px solid #286d87;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:center}.lead-card h2,.result-grid h2{line-height:1.42;margin-top:0}.lead-card button,.result-grid button,#method button{font-size:.87rem;color:#145674;font-weight:600}
 .result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;align-items:stretch}.result-grid article{margin:0;display:flex;flex-direction:column}.result-grid button{align-self:start;margin-top:auto}.result-grid p{margin:.55rem 0 .9rem}.result-grid .scroll{margin-top:auto}.result-grid td,.result-grid th{font-size:.84rem;white-space:normal;padding:6px}
 .dim-label{font-size:.9rem;font-weight:650;margin:.7rem 0 .2rem}.dim-row{display:grid;grid-template-columns:42px 1fr 52px;gap:.5rem;margin:.15rem 0;align-items:center;font-size:.85rem;font-variant-numeric:tabular-nums}.dim-row b{text-align:right}.dim-row .bar{height:11px;background:#697b88}.dim-row.alt .bar{background:#227b80}
-.study-head{border-left:4px solid #237a80;padding:.7rem 1.15rem;background:#e9f2f3}.study-head label,.controls label{flex-wrap:wrap}.study-head label{display:flex;align-items:center;gap:12px}.study-head h2{margin:.7rem 0 .2rem}.study-head p{margin:.25rem 0}.controls select,.study-head select{min-width:0}.controls label,.study-head label{max-width:100%}#betaDetails{margin:1.1rem 0}#betaTable{max-width:960px}#studyPic figure{padding-top:12px;border-top:1px solid var(--hair)}#method table td,#method table th{white-space:normal;text-align:left}.equation{font-family:Cambria,"Malgun Gothic",serif;background:#f1f6f8;padding:.8rem 1rem;font-size:1.08rem}.finding:empty,#studyPic:empty{display:none}.barrow:last-child .bar{background:#2977a4}.signed-track{position:relative;background:linear-gradient(90deg,#edf2f4 49.7%,#8294a0 49.7%,#8294a0 50.3%,#edf2f4 50.3%);height:13px}.signed-track .bar{position:absolute}.signed-track .negative{background:#a74d32}
+.study-head{border-left:4px solid #237a80;padding:.7rem 1.15rem;background:#e9f2f3}.study-head label,.controls label{flex-wrap:wrap}.study-head label{display:flex;align-items:center;gap:12px}.study-head h2{margin:.7rem 0 .2rem}.study-head p{margin:.25rem 0}.controls select,.study-head select{min-width:0}.controls label,.study-head label{max-width:100%}#betaDetails{margin:1.1rem 0}#betaTable{max-width:960px}#figureContent figure{padding-top:12px;border-top:1px solid var(--hair)}#method table td,#method table th{white-space:normal;text-align:left}.equation{font-family:Cambria,"Malgun Gothic",serif;background:#f1f6f8;padding:.8rem 1rem;font-size:1.08rem}.finding:empty{display:none}.barrow:last-child .bar{background:#2977a4}.signed-track{position:relative;background:linear-gradient(90deg,#edf2f4 49.7%,#8294a0 49.7%,#8294a0 50.3%,#edf2f4 50.3%);height:13px}.signed-track .bar{position:absolute}.signed-track .negative{background:#a74d32}
 h1,h2,h3,p,button{word-break:keep-all;overflow-wrap:break-word}.scroll{max-width:100%}button:focus-visible,select:focus-visible{outline:2px solid #17627f;outline-offset:2px}#home h2{font-size:1.16rem}#home .lead-card h2{font-size:1.4rem}
 @media(max-width:800px){.lead-card{grid-template-columns:1fr}.study-head select{width:100%}.result-grid{grid-template-columns:1fr}}
-#betaPager:not([hidden]){display:flex;justify-content:flex-end;align-items:center;gap:10px;border-top:1px solid var(--hair);margin-top:1rem;padding-top:.8rem}
-#betaPager button{width:44px;height:44px;padding:0;font-size:1.4rem;line-height:1}
-#betaPager button:disabled{opacity:.35;cursor:default}
-#betaPageNumber{font-variant-numeric:tabular-nums}
+#storyControls[hidden]{display:none}
+#studyPager:not([hidden]){display:flex;justify-content:flex-end;align-items:center;gap:10px;border-top:1px solid var(--hair);margin-top:1rem;padding-top:.8rem}
+#studyPager button{width:44px;height:44px;padding:0;font-size:1.4rem;line-height:1}
+#studyPager button:disabled{opacity:.35;cursor:default}
+#studyPageNumber{font-variant-numeric:tabular-nums}
 </style></head><body><header><small>Numerical PDE II &nbsp; / &nbsp; Interview 2</small><strong>원판 위의 벡터 Burgers 방정식</strong></header><nav id="nav"></nav><main>
 <section id="home">
 <p class="eyebrow">VAE–VPINN–Crank–Nicolson</p>
@@ -35,10 +36,13 @@ h1,h2,h3,p,button{word-break:keep-all;overflow-wrap:break-word}.scroll{max-width
 <div class="study-head"><label>실험 질문<select id="question"></select></label>
 <h2 id="questionHeading"></h2><p id="answer"></p></div>
 <article><div id="betaDetails" hidden><h3>β만 바꿨을 때의 변화</h3><p class="note">잠재차원 2, σ<sub>obs</sub>=0.1, 세 시드 평균. 마지막 두 열은 학습에 쓰지 않은 외력에서 측정했다.</p><div id="betaTable" class="scroll"></div></div>
-<div id="detailPane"><div class="controls"><label>세부 비교 <select id="story"></select></label></div><h2 id="stTitle"></h2><p id="stIntro"></p><div class="controls" id="filters"></div><h3 id="stMetric"></h3><div class="two"><div id="stBars"></div><div id="stTable" class="scroll"></div></div><p id="stNote" class="note"></p><p id="stTake" class="finding"></p><div id="studyPic"></div></div>
-<div id="betaFigure" hidden><h3>잠재차원 × KL 가중치 β에 따른 외력 복원 오차와 속도장 상대오차</h3><div id="betaHeatmap"></div></div>
-<div id="betaPager" role="group" aria-label="KL 가중치 결과 화면 이동" hidden>
-<button type="button" id="betaPrev" aria-label="이전 화면">‹</button><span id="betaPageNumber" aria-live="polite"></span><button type="button" id="betaNext" aria-label="다음 화면">›</button>
+<div id="detailPane"><div class="controls" id="storyControls"><label>세부 비교 <select id="story"></select></label></div><h2 id="stTitle"></h2><p id="stIntro"></p><div class="controls" id="filters"></div><h3 id="stMetric"></h3><div class="two"><div id="stBars"></div><div id="stTable" class="scroll"></div></div><p id="stNote" class="note"></p><p id="stTake" class="finding"></p></div>
+<div id="figurePane" hidden><h3 id="figureTitle"></h3><div id="figureContent"></div></div>
+<div id="costPane" hidden><h3>몇 번째 외력부터 조건부 모델이 더 빠를까?</h3>
+<p>세 외력에서 두 방법 모두 상대오차 10% 이내였다. 아래 표는 시드별로 측정한 시간을 사용해 조건부 모델의 누적 시간이 처음 더 짧아지는 외력 수를 보여준다.</p>
+<div id="breakEvenTable" class="scroll"></div><p class="note">조건부 모델의 총시간은 사전 학습 시간에 외력별 조회 시간을 더한 값이다. 전용 모델은 외력이 바뀔 때마다 학습과 조회를 반복한다.</p></div>
+<div id="studyPager" role="group" aria-label="질문별 결과 화면 이동" hidden>
+<button type="button" id="prevStudy" aria-label="이전 화면">‹</button><span id="studyPageNumber" aria-live="polite"></span><button type="button" id="nextStudy" aria-label="다음 화면">›</button>
 </div></article></section>
 <section id="method" hidden><h1>문제 설정과 기준해 검증</h1>
 <article class="problem"><h2>원판 안에서 두 성분의 속도는 어떻게 변하는가?</h2>
@@ -103,41 +107,116 @@ for(const q of D.questions){
   $('question').add(new Option(questionNumber(q.id)+' · '+topicNames[q.id],q.id));
   for(const title of q.stories) questionForStory.set(title,q);
 }
-let betaPage=1;
-function showBetaPage(page){
-  betaPage=page;
-  const active=$('question').value==='q1';
-  $('betaDetails').hidden=!active || page!==1;
-  $('detailPane').hidden=active && page!==2;
-  $('betaFigure').hidden=!active || page!==3;
-  $('betaPager').hidden=!active;
-  $('betaPrev').disabled=page===1;
-  $('betaNext').disabled=page===3;
-  $('betaPageNumber').textContent=page+' / 3';
-  if(active && page===3 && !$('betaHeatmap').firstChild) $('betaHeatmap').innerHTML=pic('compress');
+const figureTitles={
+  compress:'잠재차원 × KL 가중치 β에 따른 외력 복원 오차와 속도장 상대오차',
+  diagnostics:'잠재차원별 속도장 오차와 방정식 잔차의 시간 변화',
+  noise:'잠재표본 평균의 변동과 센서 잡음에 따른 속도장 오차',
+  trace:'한 지점에서 본 잠재표본별 속도의 시간 변화',
+  resolution:'시험 차수와 시간 단계 수에 따른 속도장 오차',
+  resolutionNew:'시간 간격에 따른 신경망 오차와 제조해 검증 결과',
+  cold:'미학습 외력별 직접 계수·PCA·VAE의 속도장 오차',
+  mode:'수직 외력 성분을 바꿨을 때의 속도장 변화',
+  time:'두 미학습 외력에서 시간에 따른 속도장 오차',
+  grid:'25개 미학습 외력에서 다섯 모델의 최종 오차',
+  mix:'시간 토큰 혼합 방식별 최종 오차'
+};
+const filterSelections=new Map();
+let pages=[], pageIndex=0;
+function pagesFor(q){
+  if(q.id==='q1') return [{kind:'summary'},{kind:'detail'},{kind:'figure',picture:'compress'}];
+  const parts=[], pictures=new Set();
+  for(const title of q.stories){
+    const s=D.stories[storyIndex.get(title)];
+    if(q.id==='q2'){
+      const axis=s.axes.indexOf('지표');
+      const metrics=new Set(s.rows.map(r=>r.filters[axis]));
+      for(const metric of metrics) parts.push({kind:'detail',title,metric,axis});
+    }else parts.push({kind:'detail',title});
+    if(s.picture) pictures.add(s.picture);
+  }
+  for(const picture of pictures) parts.push({kind:'figure',picture});
+  if(q.id==='a5') parts.push({kind:'cost'});
+  return parts;
 }
-$('betaPrev').onclick=()=>showBetaPage(betaPage-1);
-$('betaNext').onclick=()=>showBetaPage(betaPage+1);
+function updatePager(){
+  $('studyPager').hidden=pages.length<2;
+  $('prevStudy').disabled=pageIndex===0;
+  $('nextStudy').disabled=pageIndex===pages.length-1;
+  $('studyPageNumber').textContent=(pageIndex+1)+' / '+pages.length;
+}
+function showPage(index){
+  pageIndex=index;
+  const page=pages[index];
+  $('betaDetails').hidden=page.kind!=='summary';
+  $('detailPane').hidden=page.kind!=='detail';
+  $('figurePane').hidden=page.kind!=='figure';
+  $('costPane').hidden=page.kind!=='cost';
+  if(page.kind==='detail'){
+    if(page.title) $('story').value=storyIndex.get(page.title);
+    renderStory(page);
+  }
+  if(page.kind==='figure'){
+    $('figureTitle').textContent=figureTitles[page.picture];
+    $('figureContent').innerHTML=pic(page.picture);
+  }
+  updatePager();
+}
+$('prevStudy').onclick=()=>showPage(pageIndex-1);
+$('nextStudy').onclick=()=>showPage(pageIndex+1);
 function chooseQuestion(id,view){
   const q=questionById.get(id);
   $('question').value=id;
   $('questionHeading').textContent=q.label;
   $('answer').textContent=q.answer;
-  showBetaPage(view ? 2 : 1);
+  pages=pagesFor(q);
   $('story').replaceChildren();
   for(const title of q.stories){
     const i=storyIndex.get(title);
     $('story').add(new Option(D.stories[i].displayTitle,i));
   }
+  $('storyControls').hidden=q.stories.length===1;
   $('story').value=storyIndex.get(view || q.stories[0]);
-  story();
+  const target=view ? pages.findIndex(p=>p.kind==='detail' && (!p.title || p.title===view)) : 0;
+  showPage(Math.max(0,target));
 }
 $('question').onchange=()=>chooseQuestion($('question').value);
-function story(){const s=D.stories[+$('story').value];$('stTitle').textContent=s.displayTitle;$('stIntro').textContent=s.intro;$('stNote').textContent=s.note;$('filters').innerHTML='';for(const [i,dim] of s.axes.entries()){let opts=[...new Set(s.rows.map(r=>r.filters[i]))];selector('filters','f'+i,dim==='외력 α'?'수평 외력 계수 a':dim,opts.map(x=>[x,x]),s.defaults?.[i]??opts[0]).onchange=chart}chart()}
+function renderStory(page){
+  const s=D.stories[+$('story').value];
+  const saved=filterSelections.get($('question').value+'/'+s.title);
+  $('stTitle').textContent=page.metric ? s.displayTitle+' · '+page.metric : s.displayTitle;
+  $('stIntro').textContent=s.intro;
+  $('stNote').textContent=s.note;
+  $('filters').replaceChildren();
+  for(const [i,dim] of s.axes.entries()){
+    const values=[...new Set(s.rows.map(r=>r.filters[i]))];
+    const chosen=i===page.axis ? page.metric : saved?.[i] ?? s.defaults?.[i] ?? values[0];
+    const input=selector('filters','f'+i,dim==='외력 α'?'수평 외력 계수 a':dim,values.map(x=>[x,x]),chosen);
+    input.onchange=()=>{
+      if(i===page.axis){
+        pageIndex=pages.findIndex(p=>p.metric===input.value);
+        $('stTitle').textContent=s.displayTitle+' · '+input.value;
+        updatePager();
+      }
+      chart();
+    };
+  }
+  chart();
+}
 function pic(k){let f=D.figures[k];return f?'<figure style="margin:12px 0"><img style="width:100%;max-height:480px;object-fit:contain" src="data:image/png;base64,'+f.img+'" alt="'+safe(f.caption)+'"><figcaption>'+safe(f.caption)+'</figcaption></figure>':''}
 
-function chart(){let s=D.stories[+$('story').value],rows=s.rows.filter(r=>s.axes.every((_,i)=>r.filters[i]==$('f'+i).value));$('stMetric').textContent=s.metric;$('stBars').innerHTML=bars(rows.map(r=>r.label),rows.map(r=>r.mean),s.unit);$('stTable').innerHTML=table(['비교 조건',s.metric,'표본 SD','관측 단위 수'],rows.map(r=>[r.label,num(r.mean,5),r.n>1?num(r.sd,5):'—',r.n]));$('studyPic').innerHTML=s.picture && $('question').value!=='q1'?pic(s.picture):'';$('stTake').textContent=typeof s.take==='string'?s.take:s.take[JSON.stringify(rows[0]?.filters)]||''}
-$('story').onchange=story;const dsKeys=Object.keys(D.tables);for(const k of dsKeys)$('dataset').add(new Option(D.tables[k].title,k));let shown=[],pg=0;
+function chart(){let s=D.stories[+$('story').value],rows=s.rows.filter(r=>s.axes.every((_,i)=>r.filters[i]==$('f'+i).value));$('stMetric').textContent=s.metric;$('stBars').innerHTML=bars(rows.map(r=>r.label),rows.map(r=>r.mean),s.unit);$('stTable').innerHTML=table(['비교 조건',s.metric,'표본 SD','관측 단위 수'],rows.map(r=>[r.label,num(r.mean,5),r.n>1?num(r.sd,5):'—',r.n]));filterSelections.set($('question').value+'/'+s.title,s.axes.map((_,i)=>$('f'+i).value));$('stTake').textContent=typeof s.take==='string'?s.take:s.take[JSON.stringify(rows[0]?.filters)]||''}
+$('story').onchange=()=>{
+  const title=D.stories[+$('story').value].title;
+  showPage(pages.findIndex(p=>p.kind==='detail' && (!p.title || p.title===title)));
+};
+const costs=D.tables.timings;
+const costColumns=['seed','offline','conditional_query_s','single_query_s','threshold_n'];
+$('breakEvenTable').innerHTML=table(['시드','조건부 사전 학습 (초)','조건부 조회 (초/외력)','전용 학습·조회 (초/외력)','비용 회수 외력 수'],
+  costs.rows.map(row=>costColumns.map((key,i)=>{
+    const value=row[costs.columns.indexOf(key)];
+    return [0,4].includes(i)?value:value.toFixed(i===2?5:3);
+  })));
+const dsKeys=Object.keys(D.tables);for(const k of dsKeys)$('dataset').add(new Option(D.tables[k].title,k));let shown=[],pg=0;
 function updateRaw(reset=true){if(reset)pg=0;let t=D.tables[$('dataset').value],q=$('search').value.trim().toLowerCase();shown=t.rows.filter(r=>!q||r.some(v=>String(v).toLowerCase().includes(q)));$('rawMeta').textContent=t.note+'　·　'+shown.length+'행 중 '+(shown.length?pg*50+1:0)+'–'+Math.min(pg*50+50,shown.length);$('rawRows').innerHTML=table(t.columns,shown.slice(pg*50,pg*50+50));$('prevRaw').disabled=!pg;$('nextRaw').disabled=(pg+1)*50>=shown.length}
 $('prevRaw').onclick=()=>{pg--;updateRaw(false)};$('nextRaw').onclick=()=>{pg++;updateRaw(false)};$('dataset').onchange=()=>updateRaw();$('search').oninput=()=>updateRaw();
 function save(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),10000)}
