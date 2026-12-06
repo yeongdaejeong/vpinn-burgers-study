@@ -5,7 +5,7 @@
 | 인터뷰 | 실험 질문 | 자료 |
 | --- | --- | --- |
 | Interview 1 | 적분 규칙과 시험공간은 단위원의 해 오차에, 점성과 도메인은 관 안의 압축층 예측에 어떤 영향을 주는가? | [단위원 종합 보고서](https://yeongdaejeong.github.io/vpinn-burgers-study/studies/disk/index.html#interview1) · [직선관·원호관 종합 보고서](https://yeongdaejeong.github.io/vpinn-burgers-study/studies/arc_tube/reports/arc_tube_experiment_report.html#tube-overview) |
-| Interview 2 | 시간 의존 단위원에서 외력 표현과 CN 단계별 학습이 속도장 오차에 어떤 영향을 주는가? | [VAE–VPINN–CN 발표 슬라이드](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/presentation.html) · [실행 노트북](interviews/interview_2/comparison.ipynb) |
+| Interview 2 | 처음 보는 외력을 주었을 때, 충분히 좋은 속도장을 얻어낼 수 있는가? | [VAE–VPINN–CN 발표 슬라이드](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/presentation.html) · [실행 노트북](interviews/interview_2/comparison.ipynb) |
 | Interview 2 후속 · 직사각형 채널 | 학습에서 제외한 외력이 점성층을 만들 때, 발생 시각과 속도장 기울기를 함께 예측할 수 있는가? | [연구 질문과 손실 설계 발표](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/viscous-layers-talk.html) · [영문 보고서 PDF](interviews/interview_2/viscous-layers-en.pdf) · [실행 결과 노트북](interviews/interview_2/viscous-layers-results.ipynb) |
 
 ## 작업 폴더 구조
@@ -82,12 +82,26 @@ HTML의 그림·CSS·JavaScript·CSV와 노트북에 필요한 모델·참조 �
 
 네 적분점 배치와 열 개 시드에서 P3 참고해 대비 벡터해의 표본 최대오차를 비교합니다.
 
-## Interview 2 · 시간 의존 단위원 VAE–VPINN–CN
+## Interview 2 · 처음 보는 외력의 속도장 예측
 
-[실행 출력이 포함된 통합 노트북](interviews/interview_2/comparison.ipynb) · [발표 슬라이드](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/presentation.html)
+단위원판에서 정지한 유체에 수평 외력과 높이에 따라 달라지는 수직 외력을 가합니다. 속도 풀이기는 9개 외력 조합에서 학습합니다. 두 힘의 세기를 훈련 범위 안에서 새로 조합한 25개 외력에 대해, 최종 시각의 두 속도 성분을 P3 유한요소 기준해와 비교했습니다. [인터랙티브 발표 슬라이드](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/presentation.html) · [실행 결과 노트북](interviews/interview_2/comparison.ipynb) · [12개 질문과 재실행 안내](interviews/interview_2/README.md)
 
-단위원에서 정지 초기조건과 영 경계조건을 갖는 2차원 벡터 Burgers 방정식을 풀고, 같은 외력과 시각에서 P3 FEM 기준해와 비교합니다. 발표의 **학습 결과**에는 원본 여섯 질문과 추가 여섯 질문이 있습니다. **원판·단면**에서는 외력, 시드, 시각, 속도 성분과 단면 위치를 바꿔 기준해와 예측을 겹쳐 볼 수 있습니다.
+### 발표에서 결과 찾기
 
-같은 조건부 VPINN을 학습한 세 시드에서 미학습 외력 25개의 최종 상대오차는 직접 계수 1.52%, PCA 2.12%, VAE 2.23%였습니다. PINNsFormer는 같은 원판 문제에서 3.01%였으며, 조건부 VPINN과 입력 방식 및 학습 예산이 다릅니다.
+| 탭 | 확인할 수 있는 내용 |
+| --- | --- |
+| 핵심 결과 · 9장 | 첫 장의 네 히트맵에서 잠재차원 1·2, KL 가중치 β, 관측 표준편차에 따른 외력 복원·속도장 오차를 비교합니다. 이어지는 장에서 공간 근사, 시간 수렴, 센서 잡음, 계산 비용, PINNsFormer 결과를 살펴봅니다. |
+| 학습 결과 · 12장 | 원본 질문 6개와 추가 질문 6개를 한 장씩 넘기며, 질문별 세부 자료에서 필터·표·그림을 선택합니다. |
+| 원판·단면 | 외력, 시드, 시각, 속도 성분을 선택합니다. 원판의 기준장·예측장·오차를 보고 수직 단면을 이동해 오차가 집중되는 위치를 찾습니다. |
+| 문제 검증 · 13장 | 문제 설정과 P3 기준해의 메시·시간 세분 검산부터 초기 경계층의 Crank–Nicolson(CN)·Backward Euler(BE) 비교까지 이어집니다. |
+| 전체 수치 | 조건과 시드별 기록을 검색하고 표 안에서 스크롤합니다. 검색한 행을 CSV로 저장할 수 있습니다. |
 
-노트북을 내려받아 Jupyter에서 열면 표와 그림을 볼 수 있습니다. 마지막 셀의 기본값 `RUN = set()`은 내장 파일을 검증합니다. 계산을 반복하려면 노트북 마지막 절의 실행 목록에서 원하는 실험을 선택합니다.
+### 결과를 읽는 기준
+
+- **새 외력에서의 속도장 정확도.** 25개 미학습 조합에서 최종 속도장의 평균 P3 상대오차는 직접 계수 입력 **1.52%**, PCA **2.12%**, VAE **2.23%**였습니다. 세 입력은 같은 조건부 VPINN 예산에서 비교했습니다. 별도의 공간–시간 학습 실험에서는 tanh PINN이 **2.52%**, PINNsFormer가 **3.01%**였습니다.
+- **외력 복원과 PDE 풀이.** 축소 예산 실험에서 잠재차원을 1에서 2로 늘리자 외력 복원 오차는 **11.40% → 2.05%**, 최종 속도장 오차는 **12.93% → 11.48%**로 줄었습니다. 별도의 통제 실험에서 시험공간과 적분점을 고정하고 단계별 최적화를 늘리자 속도장 오차가 **10.96% → 4.42%**로 줄었습니다.
+- **시간 정확도.** 매끄러운 제조해의 P3–CN 대조 실험에서는 시간 간격을 절반으로 줄일 때 오차가 약 4분의 1이 됐습니다. 원래 문제에서 조건부 VPINN–CN의 10·20·40단계 최종 오차는 **4.42%, 4.17%, 4.33%**였습니다. 이 값에는 신경망의 공간 근사와 단계별 풀이 오차도 들어갑니다.
+
+### 후속 실험 · 직사각형 채널의 점성층
+
+새 외력에서 점성층이 처음 나타나는 시각과, 그 뒤 속도장·기울기·단면의 정확도를 각각 평가합니다. 단위원 발표와 별도의 자료입니다. [후속 발표](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/viscous-layers-talk.html) · [영문 보고서](interviews/interview_2/viscous-layers-en.pdf) · [결과 노트북](interviews/interview_2/viscous-layers-results.ipynb)
