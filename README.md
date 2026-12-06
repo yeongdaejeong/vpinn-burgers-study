@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | Interview 1 | 적분 규칙과 시험공간은 단위원의 해 오차에, 점성과 도메인은 관 안의 압축층 예측에 어떤 영향을 주는가? | [단위원 종합 보고서](https://yeongdaejeong.github.io/vpinn-burgers-study/studies/disk/index.html#interview1) · [직선관·원호관 종합 보고서](https://yeongdaejeong.github.io/vpinn-burgers-study/studies/arc_tube/reports/arc_tube_experiment_report.html#tube-overview) |
 | Interview 2 | 시간 의존 단위원에서 외력 표현과 CN 단계별 학습이 속도장 오차에 어떤 영향을 주는가? | [VAE–VPINN–CN 발표 슬라이드](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/presentation.html) · [실행 노트북](interviews/interview_2/comparison.ipynb) |
+| Interview 2 후속 · 직사각형 채널 | 학습에서 제외한 외력이 점성층을 만들 때, 발생 시각과 속도장 기울기를 함께 예측할 수 있는가? | [연구 질문과 손실 설계 발표](https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/viscous-layers-talk.html) · [영문 보고서 PDF](interviews/interview_2/viscous-layers-en.pdf) · [실행 결과 노트북](interviews/interview_2/viscous-layers-results.ipynb) |
 
 ## 작업 폴더 구조
 
