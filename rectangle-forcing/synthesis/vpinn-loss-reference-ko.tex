@@ -1,0 +1,200 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm,top=20mm,bottom=21mm]{geometry}
+\usepackage{fontspec,xetexko,amsmath,amssymb,booktabs,tabularx,array,xcolor,fancyhdr,hyperref}
+\setmainfont{TeX Gyre Heros}
+\setmainhangulfont[BoldFont=malgunbd.ttf]{malgun.ttf}
+\definecolor{ink}{HTML}{193951}
+\definecolor{teal}{HTML}{006B69}
+\definecolor{soft}{HTML}{EAF3F3}
+\definecolor{muted}{HTML}{4F6571}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={VPINN 학습 손실 수식 해설},pdfauthor={Interview 2}}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{muted}직사각형 채널의 점성층 예측 \enspace / \enspace VPINN 학습 손실}
+\fancyfoot[R]{\small\color{teal}\thepage\,/\,6}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{8pt}\setlength{\belowdisplayskip}{7pt}
+\newcommand{\topline}[3]{\pdfbookmark[1]{#2}{#1}\hypertarget{p#1}{}{\small\bfseries\color{teal}#3}\par\vspace{2pt}{\fontsize{23}{30}\selectfont\bfseries\color{ink}#2}\par\vspace{2pt}{\color{teal}\rule{\linewidth}{1pt}}\par}
+\newcommand{\subt}[1]{\par\vspace{5pt}{\large\bfseries\color{ink}#1}\par}
+\newcommand{\ub}[2]{\underbrace{#1}_{\text{\scriptsize\color{teal}#2}}}
+\newcommand{\note}[1]{\par\smallskip\noindent\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep}{\vspace{3pt}\color{ink}#1\vspace{3pt}}}\par}
+\newcommand{\src}[1]{\par\vfill{\footnotesize\color{muted}구현 근거 \enspace #1}\par}
+\newcommand{\go}[2]{\hyperlink{p#1}{#2}}
+\newcommand{\avg}[1]{\left\langle #1\right\rangle}
+\newcommand{\posavg}[1]{\left\langle #1\right\rangle_{\!+}}
+\newcommand{\JG}{J_{\mathrm G}}\newcommand{\JL}{J_{\mathrm L}}\newcommand{\JX}{J_{\mathrm X}}
+\newcommand{\JP}{J_{\mathrm P}}\newcommand{\JW}{J_{\mathrm W}}\newcommand{\JC}{J_{\mathrm C}}
+\newcommand{\JD}{J_{\mathrm D}}\newcommand{\JH}{J_{\mathrm H+}}\newcommand{\JV}{J_{\mathrm V}}
+\begin{document}
+\topline{1}{VPINN 학습 손실 수식 해설}{발표 참고 자료 \enspace / \enspace 손실 이름으로 찾기}
+같은 외력을 받아 예측한 속도장 $U=(u,v)$에 대해, 각 모델은 무엇을 작게 만들도록 학습했는가? 아래에서 모델 이름을 찾으면 해당 항의 괄호 풀이로 이동할 수 있다.
+\subt{물리 잔차와 위치 감독을 선택하는 네 가지 방법}
+\renewcommand{\arraystretch}{1.37}
+\begin{tabularx}{\linewidth}{@{}l l X r@{}}
+\toprule
+모델 & 한 단계의 전체 손실 & 추가로 확인하는 것 & 풀이\\ \midrule
+Global & $\JG$ & 영역 전체에서 평균한 방정식 잔차 & \go{2}{2쪽}\\
++Local & $\JG+\JL$ & 작은 창 안에서도 방정식을 만족하는가 & \go{2}{2쪽}\\
++Location & $\JG+\JX$ & 층이 있는 성분에서 압축 중심이 맞는가 & \go{3}{3쪽}\\
+Combined & $\JC=\JG+\JL+\JX$ & 국소 잔차와 압축 중심을 함께 확인 & \go{3}{3쪽}\\ \bottomrule
+\end{tabularx}
+\subt{피크와 폭을 추가하는 네 가지 방법}
+위 네 행 중 하나를 $B$로 고른 뒤 아래 네 열 중 하나를 더하면 보고서의 $4\times4$ 실험을 읽을 수 있다. \textbf{None}은 선택한 행의 손실 $B$를 그대로 쓴다.
+\[
+ \ub{B}{None}
+ \qquad\ub{B+\JP}{+Peak}
+ \qquad\ub{B+\JW}{+Width}
+ \qquad\ub{B+\JP+\JW}{+Both}
+\]
+예를 들어 Local + Peak는 $\JG+\JL+\JP$이고, Combined + Peak는 여기에 $\JX$까지 더한다. 이 실험표의 $\JP,\JW$는 모두 수직 속도 성분 $v$에 적용한다. \go{4}{피크와 폭의 식은 4쪽.}
+\subt{별도로 시험한 두 가지 확장}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+모델 & 전체 손실 & 무엇을 학습하는가\\ \midrule
+Presence & $\JC+\JD+\JH$ & $u,v$의 층 유무와 양성 성분의 피크. \go{5}{5쪽}\\
+Profile & $\JC+\JP+\JV$ & 수직 단면 아홉 지점의 실제 $v$값. \go{6}{6쪽}\\ \bottomrule
+\end{tabularx}
+\note{\textbf{공통 기호}\quad 별표 $*$는 학습 외력의 P3 유한요소 기준값이다. $\langle\cdot\rangle$는 해당 표본의 산술평균, $\langle\cdot\rangle_+$는 P3가 층을 검출한 표본만의 평균이다. 해당 단계에 양성 표본이 없으면 그 양성 전용 항은 0이다. 네 제외 외력의 P3 값은 평가에만 쓴다.}
+\src{\texttt{train\_adjusted.py}의 \texttt{closure}, \texttt{loss\_terms.py}의 \texttt{FactorialLoss}, \texttt{PresenceLoss}, \texttt{ProfileLoss}.}
+\newpage
+\topline{2}{Global과 +Local}{물리 손실 \enspace / \enspace 학습용 P3 표지 없이 계산}
+VPINN은 변분 물리정보 신경망, CN은 Crank--Nicolson 시간 이산화다. 한 시각 $t_n$에서 속도 성분 $q=u$ 또는 $v$의 방정식을 시험함수 $\phi$에 곱해 영역 전체에 적분한다. $(a,b)$는 공간 내적이며 아래 $F_q$는 외력의 해당 성분이다.
+\subt{한 시험함수에서 측정한 잔차}
+\[
+\begin{aligned}
+ A_q(U,\phi)
+   &=\ub{((U\cdot\nabla)q,\phi)}{흐름이 속도를 운반하는 대류}
+     +\ub{\nu(\nabla q,\nabla\phi)}{속도 차이를 완화하는 점성 확산},\\[4pt]
+ R_{n,q}(\phi;F)
+   &=\ub{\left(\frac{q_n-q_{n-1}}{\Delta t},\phi\right)}{한 단계의 속도 변화}
+    +\ub{\tfrac12[A_q(U_n,\phi)+A_q(U_{n-1},\phi)]}{현재와 직전 단계의 공간 작용 평균}
+    -\ub{(F_q,\phi)}{주어진 외력}.
+\end{aligned}
+\]
+$\nu=0.035$, $\Delta t=0.125$이다. 첫 단계의 직전 값은 초기장 $U_0=(0.6(1-y^2),0)$이다. 이후에는 직전 예측을 고정해 다음 단계를 학습한다.
+\subt{Global \enspace 영역 전체의 시험함수}
+\[
+\JG=\avg{\ub{\frac{1}{1+\lambda_{qk}}}{공간 주파수별 가중치}\;
+                 \ub{R_{n,q}(\phi_{qk};F)^2}{전역 시험함수에서의 잔차 제곱}}_{F,q,k}.
+\]
+$k$는 모드 번호, $\lambda_{qk}$는 그 모드의 파수 제곱이다. 고주파 모드의 기여를 낮춘 뒤 학습 외력 9개, 두 성분, 성분당 $14\times10$개 모드에서 평균한다. 공간 적분은 $30\times22$점 가우스 구적을 쓴다.
+\subt{+Local \enspace 작은 창으로 같은 방정식을 다시 검사}
+\[
+  J_{\mathrm{+Local}}=\ub{\JG}{영역 전체}
+       +\ub{\JL}{국소 창},\qquad
+  \JL=\avg{R_{n,q(j)}(\widehat\psi_j;F)^2}_{F,j}.
+\]
+창 내부 좌표를 $a,b\in[-1,1]$라 하면 $\psi_j=(1-a^2)^2(1-b^2)^2$이고, 창 밖에서는 0이다. $\widehat\psi_j=\psi_j/\|\psi_j\|_{H^1}$로 정규화한다. 수평선 $y=0$을 따라 놓은 21개 창은 $u$ 방정식, 수직선 $x=2$를 따라 놓은 13개 창은 $v$ 방정식을 검사한다.
+\note{\textbf{왜 더하는가?}\quad 좁은 영역의 양·음 잔차는 넓은 시험함수 안에서 상쇄될 수 있다. 적분을 작은 창에 국한하면 그 부근의 불균형이 드러난다. 층이 아직 없는 시각과 완만한 외력에서도 같은 국소 잔차를 적용한다.}
+\src{\texttt{train\_adjusted.py}의 \texttt{weak}, \texttt{closure}; \texttt{loss\_terms.py}의 \texttt{LocalLoss}.}
+\newpage
+\topline{3}{+Location과 Combined}{위치 감독 \enspace / \enspace P3에서 층이 있는 성분과 시각}
+어느 위치를 맞추는지 정하려면 먼저 속도를 단면 위에서 미분한다. 왼쪽에서 오른쪽으로 $u$가 줄어들거나, 아래에서 위로 $v$가 줄어드는 구간은 다음 압축률이 양수다.
+\[
+ \ub{g_u(s)=-\partial_x u(s,0)}{수평 단면, $s=x\in[0.45,3.55]$}
+ \qquad
+ \ub{g_v(s)=-\partial_y v(2,s)}{수직 단면, $s=y\in[-0.95,0.95]$}.
+\]
+\subt{어느 표본에 위치를 부여하는가?}
+단면에서 $h=\max_s g(s)$를 찾고, 이 최대점에서 양쪽으로 이동해 $h/2$를 처음 통과하는 두 좌표의 거리 $w$를 잰다. 이것이 연결된 피크의 반치전폭(FWHM)이다. P3에서 \textbf{두 교차점이 있고 $h_*\ge10$, $w_*\le0.15$}이면 해당 외력·시각·성분을 양성으로 표시한다. 따라서 같은 시각에도 $u$만 또는 $v$만 위치 감독을 받을 수 있다.
+\subt{격자점 하나를 고르는 대신 압축 중심을 학습}
+\[
+ p_i(g)=\ub{\frac{\exp(g(s_i)/\tau_q)}{\sum_j\exp(g(s_j)/\tau_q)}}{압축률이 큰 지점에 주는 가중치},
+ \qquad \widetilde c(g)=\ub{\sum_i p_i(g)s_i}{193개 지점의 가중 중심}.
+\]
+온도 $\tau_q$는 그 성분의 양성 학습 P3 피크 중앙값의 5\%다. 부드러운 가중 중심을 쓰면 학습 중 인접한 두 격자점의 피크 순서가 바뀔 때도 위치 오차를 미분할 수 있다. 보고서에서 평가하는 피크 위치는 실제 최댓값의 좌표다.
+\[
+ \JX=0.0025\,\posavg{\rho\!\left(
+ \frac{\ub{\widetilde c(g)-\widetilde c(g_*)}{예측 중심과 P3 중심의 차이}}
+      {\ub{\ell_q}{양성 P3 폭의 성분별 중앙값}}\right)} .
+\]
+층 하나의 전형적인 폭에 비해 얼마나 이동했는지를 재는 항이다. 여기서와 뒤에서 쓰는 $\rho(r)$는 Smooth L1 함수다. $|r|\le1$이면 $r^2/2$, 그 밖에서는 $|r|-1/2$이므로 큰 오차에서 벌점이 선형으로 자란다.
+\[
+ J_{\mathrm{+Location}}=\ub{\JG}{전역 잔차}+\ub{\JX}{양성 위치},
+ \qquad \JC=\ub{\JG+\JL}{전역 및 국소 잔차}+\ub{\JX}{양성 위치}.
+\]
+\note{\textbf{왜 두 손실을 결합하는가?}\quad Local은 선택한 창에서 방정식이 얼마나 맞는지를 묻고, Location은 학습 P3가 가리킨 압축 중심까지의 거리를 묻는다. Combined에서는 위치가 맞아도 국소 속도 방정식의 잔차가 남으면 비용이 생긴다. 위치 항의 0.0025와 다음 쪽 모양 항의 0.02는 이 실험에서 각 항의 비중을 정한 학습 가중치다.}
+\src{\texttt{loss\_terms.py}의 \texttt{prepare\_labels}, \texttt{PositionLoss}, \texttt{CombinedLoss}; \texttt{channel\_data.py}의 \texttt{peak}.}
+\newpage
+\topline{4}{+Peak, +Width, +Both}{수직 압축 모양 \enspace / \enspace $x=2$에서의 $g=-\partial_yv$}
+세 이름은 1쪽의 기본 행 $B$에 어떤 모양 정보를 더하는지 뜻한다. 특히 \textbf{Peak는 모든 학습 외력과 시각}, \textbf{Width는 수직 성분이 P3 양성인 외력과 시각}에서 계산한다.
+\subt{+Peak \enspace 압축률의 크기}
+\[
+ H(g)=\ub{T\log\!\left(\frac1N\sum_{i=1}^N e^{g(s_i)/T}\right)}{큰 압축률에 민감한 부드러운 최대값},
+ \qquad T=0.25,\quad N=385 .
+\]
+\[
+ \boxed{J=B+\JP},\qquad
+ \JP=0.02\,\avg{\rho\!\left(
+ \frac{\ub{H(g)-H(g_*)}{예측과 P3의 부드러운 피크 차이}}{1+|H(g_*)|}\right)} .
+\]
+분모는 강한 P3 피크가 큰 절대값만으로 평균을 지배하는 효과를 줄인다. 완만한 경우에도 작은 P3 압축을 목표로 삼으므로, 과도하게 가파른 $v$ 예측에 비용이 생길 수 있다.
+\subt{+Width \enspace 양쪽 어깨가 반높이를 지나는가?}
+\[
+ r_\pm=\frac{g(\widehat c+\delta_{\pm,*})}{\max(\widehat h,1)},\qquad
+ \boxed{J=B+\JW},\qquad
+ \JW=0.02\,\posavg{\ub{(r_\pm-\tfrac12)^2}{양쪽 어깨 높이의 비율 오차}} .
+\]
+$\widehat c$와 $\widehat h$는 예측 최대점의 좌표와 높이다. $\delta_{\pm,*}$는 \textbf{P3 최대점에서 P3의 왼쪽·오른쪽 반높이 교차점까지}의 부호 있는 거리다. 이 두 거리를 예측 최대점에 옮긴 뒤 선형보간으로 $g$를 읽는다. 범위를 벗어나면 가장자리로 제한한다. 평균에는 좌우 두 점이 모두 들어간다.
+\note{\textbf{폭을 왜 이렇게 측정하는가?}\quad 예측 중심이 옮겨가도, 그 중심을 기준으로 P3와 같은 거리에 반높이 어깨가 오는지를 검사하기 위해서다. 코드가 최소화하는 값은 두 점의 \emph{높이 비율} 오차다. 최종 평가에서는 예측 곡선의 두 교차점을 다시 찾아 실제 폭을 잰다.}
+\subt{+Both \enspace 크기와 어깨를 함께 사용}
+\[
+ \boxed{J=B+\ub{\JP}{모든 수직 피크}+\ub{\JW}{양성 수직층의 두 어깨}}
+\]
+Combined + Both라면 $B=\JC$이다. 이 경우 $u$층의 양성 위치는 $\JX$가 감독하고, $\JP,\JW$의 직접 감독은 $v$에 들어간다.
+\src{\texttt{loss\_terms.py}의 \texttt{smooth\_peak}, \texttt{ShapeLoss.residual}, \texttt{FactorialLoss}.}
+\newpage
+\topline{5}{Presence}{발생 시각 \enspace / \enspace 모든 시각에 두 성분의 유무를 확인}
+피크 높이가 비슷해도 폭이 검출 기준보다 넓으면 층을 늦게 발견한다. Presence는 매 시각 두 성분에서 ``이제 층이 있는가?''를 학습한다. 최종 발생 시각은 학습 뒤 각 시각에 같은 검출 규칙을 적용해 얻는다.
+\subt{두 검출 조건 중 덜 충족한 쪽을 측정}
+\[
+ m=\min\!\left(\ub{\widehat h/10-1}{충분히 높은가},
+                 \ub{1-\widehat w/0.15}{충분히 좁은가}\right).
+\]
+성분별 385점에서 실제 최대 압축률 $\widehat h$와 보간한 반치전폭 $\widehat w$를 구한다. 양쪽 교차점이 있으면 $m\ge0$일 때 두 기준을 모두 만족한다. 한쪽 교차점이 없으면 구현은 그쪽 끝값 $g_{\rm edge}$를 써서 $m\leftarrow\min(m,(\widehat h/2-g_{\rm edge})/10-0.1)$로 더 제한한다.
+\subt{모든 표본에서 유무를, 양성 표본에서 위치와 높이를}
+\[
+ \JD=0.02\,\avg{\ub{[\,0.1-s_*m\,]_+^2}{P3 판정 쪽으로 여유가 부족한 만큼의 벌점}},
+ \qquad
+ s_*=\begin{cases}+1&\text{P3 양성},\\-1&\text{P3 음성}.\end{cases}
+\]
+$[a]_+=\max(a,0)$이다. 양성은 $m\ge0.1$, 음성은 $m\le-0.1$일 때 이 항이 0이다. 0.1은 훈련 여유이고 실제 검출에는 원래의 높이·폭 기준을 쓴다.
+\[
+ \JH=0.02\,\posavg{\rho\!\left(
+ \frac{\ub{\widehat h-h_*}{해당 성분의 실제 최대 압축률 차이}}{1+h_*}\right)} .
+\]
+\[
+ \boxed{J_{\mathrm{Presence}}=
+ \ub{\JG+\JL}{항상 적용하는 물리 잔차}
+ +\ub{\JX}{양성 위치}
+ +\ub{\JD}{모든 성분의 유무}
+ +\ub{\JH}{양성 피크}}
+\]
+Combined + Peak의 $\JP$는 모든 표본의 $v$에 적용하는 부드러운 피크 항이다. Presence의 $\JH$는 P3 양성으로 판정된 $u$와 $v$ 각각의 실제 최대 압축률을 맞춘다.
+\note{\textbf{발표에서 쓸 수 있는 예}\quad 두 층 외력에서 $u$층의 P3 최초 검출은 $t=0.625$였다. Combined + Peak는 다섯 시드 모두 $0.750$, Presence는 모두 $0.625$에 검출했다. 그러나 Presence의 당시 평균 폭은 $0.0959$로 P3의 $0.1425$보다 좁았다. 검출 시각과 폭의 정확도를 각각 평가해야 하는 이유다.}
+\src{\texttt{loss\_terms.py}의 \texttt{layer\_margin}, \texttt{PresenceLoss}; 영문 보고서 15쪽 그림 6.}
+\newpage
+\topline{6}{Profile과 결과 해석}{단면의 실제 속도 \enspace / \enspace 손실에서 평가 지표로}
+\subt{Profile \enspace 예측한 속도 단차를 어떻게 바로잡을까?}
+폭과 피크는 미분한 속도에서 읽는다. 두 값이 비슷해도 층 양옆의 실제 속도는 달라질 수 있다. Profile은 Combined + Peak에 $x=2$ 단면의 속도값을 직접 맞추는 항을 더한다.
+\[
+ \JV=0.02\,\avg{\ub{(v_n(2,s;F)-v_{*,n}(2,s;F))^2}{같은 외력·시각·좌표에서 수직 속도 차이의 제곱}}_{F,\,s\in\mathcal S}.
+\]
+관측 좌표는 $\mathcal S=\{0,\pm0.025,\pm0.05,\pm0.10,\pm0.15\}$이다.
+\[
+ \boxed{J_{\mathrm{Profile}}=\ub{\JC}{물리 잔차와 양성 위치}
+ +\ub{\JP}{수직 압축 피크}+\ub{\JV}{아홉 지점 수직 속도}}
+\]
+각 단계의 모든 학습 외력에서 적용한다. 아홉 좌표에는 단차를 재는 두 끝점도 있다. 두 끝점 속도가 가까워지면 그 차이의 오차도 제한된다. 내부 일곱 점은 두 끝점 사이의 곡선까지 제약한다. 이 모델에서 폭은 평가 지표로 남는다.
+\subt{자주 받는 질문}
+\textbf{경계조건은 어느 항에 들어가는가?}\quad 출력 자체에 경계조건을 넣었다. 원시 신경망 출력 $N_u,N_v$는 $\cos(\pi x/4),y$와 외력 코드를 입력으로 받는다.
+\[
+ u_\theta=\ub{(1-y^2)}{위아래 벽}
+  \left[\ub{0.6}{입구 유입}+\ub{\sin(\pi x/8)N_u}{입구에서 0인 보정}\right],
+ \qquad v_\theta=\ub{(1-y^2)}{위아래 벽}N_v .
+\]
+벽에서 $u=v=0$, 입구에서 $u=0.6(1-y^2)$와 $\partial_xv=0$, 출구에서 $\partial_xu=\partial_xv=0$가 성립한다. 이 때문에 경계 벌점의 가중치를 고를 필요가 없다.
+
+\textbf{유무를 맞히면 속도장도 정확한가?}\quad 검출은 한 단면의 두 문턱을 확인한다. 상대 $L^2$는 영역 전체의 속도 차이, $H^1$ 반노름은 기울기 차이, $L^\infty$는 표본 중 가장 큰 속도 차이를 본다. $H^1$은 속도와 기울기를 함께 잰다. 각각 같은 노름의 P3 값으로 나누어 상대오차를 구한다.
+\note{\textbf{확인한 범위}\quad Presence는 다섯 시드의 양성 20건 중 19건에서 최초 검출 시각을 맞혔다. 같은 실험의 최종 상대 $L^2$는 $17.55\%$, $H^1$은 $59.89\%$, $H^1$ 반노름은 $63.50\%$, 표본 $L^\infty$는 $61.44\%$였다. 네 제외 외력을 시드별로 평균한 뒤 다섯 시드에서 평균한 값이다. 검출 항은 단면 밖의 속도나 기울기를 직접 감독하지 않는다.}
+\src{\texttt{loss\_terms.py}의 \texttt{ProfileLoss}, \texttt{train\_adjusted.py}의 \texttt{field}. \href{https://yeongdaejeong.github.io/vpinn-burgers-study/interviews/interview_2/viscous-layers-en.pdf\#page=15}{영문 보고서 그림 6 및 7절 보기}.}
+\end{document}
