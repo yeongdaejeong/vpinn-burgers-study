@@ -11,6 +11,7 @@ h1,h2,h3,p,button{word-break:keep-all;overflow-wrap:break-word}.scroll{max-width
 .question-picker{display:grid;grid-template-columns:auto minmax(0,max-content) auto;align-items:center;justify-content:start;gap:6px 8px}
 .question-arrows{display:flex;gap:3px}
 .question-arrows button{width:36px;height:36px;padding:0;font-size:1.4rem;line-height:1}
+.error-legend{display:flex;align-items:center;justify-content:center;gap:5px;font-size:.8rem;color:var(--muted)}.error-legend canvas{width:40%;max-width:100px;height:8px}
 #play:disabled,.question-arrows button:disabled{opacity:.35;cursor:default}
 @media(max-width:600px){.question-picker{grid-template-columns:minmax(0,1fr) auto}.question-picker label{grid-column:1/-1}}
 #storyControls[hidden]{display:none}
@@ -37,7 +38,7 @@ h1,h2,h3,p,button{word-break:keep-all;overflow-wrap:break-word}.scroll{max-width
  <article><h2>시간 토큰의 가중치를 학습해도 일관된 우위는 없었다</h2><p>원판의 같은 Burgers 문제에서 PINNsFormer의 시간 토큰 혼합 방식만 바꿔 훈련했다. 세 방식의 평균 오차는 서로 가까웠고 시드별 순위가 바뀌었다. 같은 공간–시간 학습 예산에서 외력 25개의 평균 오차는 tanh PINN 2.52%, PINNsFormer 3.01%, Wavelet PINN 3.76%였다.</p>
  <div id="mixScore" class="scroll"></div><p class="note">t=1에서 P3 대비 벡터장 상대오차 (%), 세 시드 평균 ± 표본 표준편차. 고정 방식에서는 학습되는 매개변수 수도 달라진다.</p><button data-study="a6">같은 원판에서 모델별 결과</button></article>
 </div></section>
-<section id="field" hidden><h1>원판에서 속도장과 단면 비교</h1><div class="pad"><div id="fieldControls" class="controls"></div><div class="controls"><label>수직 단면 x = <output id="cutVal"></output> <input type="range" id="cut" min="-32" max="32" value="0" step="1"></label><button id="play">시간 재생</button></div><div class="maps"><figure><canvas id="refMap" width="270" height="270"></canvas><figcaption>P3 FEM · 기준해</figcaption></figure><figure><canvas id="predMap" width="270" height="270"></canvas><figcaption id="predCaption"></figcaption></figure><figure><canvas id="errMap" width="270" height="270"></canvas><figcaption>절대 차이 |예측 − P3|</figcaption></figure></div><p id="scales" class="note"></p><h2 id="cutTitle"></h2><canvas id="profile" class="line" width="900" height="205"></canvas><p class="note">가로축은 단면을 따르는 y 좌표다. 파란 실선은 P3, 주황 점선은 모델이다. 선 사이의 세로 간격은 같은 위치에서의 예측 차이다. 수직 단면이 원주와 만나는 양 끝에서는 두 속도 성분이 모두 0이다.</p></div></section>
+<section id="field" hidden><h1>원판에서 속도장과 단면 비교</h1><div class="pad"><div id="fieldControls" class="controls"></div><div class="controls"><label>수직 단면 x = <output id="cutVal"></output> <input type="range" id="cut" min="-32" max="32" value="0" step="1"></label><button id="play">시간 재생</button></div><div class="maps"><figure><canvas id="refMap" width="270" height="270"></canvas><figcaption>P3 FEM · 기준해</figcaption></figure><figure><canvas id="predMap" width="270" height="270"></canvas><figcaption id="predCaption"></figcaption></figure><figure><canvas id="errMap" width="270" height="270"></canvas><figcaption>절대 차이 |예측 − P3| · Inferno</figcaption><div class="error-legend"><span>0</span><canvas id="errorScale" width="256" height="1" aria-hidden="true"></canvas><span id="errorMax"></span></div></figure></div><p id="scales" class="note"></p><h2 id="cutTitle"></h2><canvas id="profile" class="line" width="900" height="205"></canvas><p class="note">가로축은 단면을 따르는 y 좌표다. 파란 실선은 P3, 주황 점선은 모델이다. 선 사이의 세로 간격은 같은 위치에서의 예측 차이다. 수직 단면이 원주와 만나는 양 끝에서는 두 속도 성분이 모두 0이다.</p></div></section>
 <section id="study" hidden><h1>학습 결과</h1>
 <div class="study-head"><div class="question-picker"><label for="question">실험 질문</label><select id="question"></select>
 <div class="question-arrows" role="group" aria-label="실험 질문 이동"><button type="button" id="prevQuestion" aria-label="이전 질문" title="이전 질문">‹</button><button type="button" id="nextQuestion" aria-label="다음 질문" title="다음 질문">›</button></div></div>
@@ -99,10 +100,44 @@ const idx=new Int32Array(65*65).fill(-1);let cnt=0;for(let iy=-32;iy<=32;iy++)fo
 const cache=new Map();
 function field(key){if(!cache.has(key)){const [scale,b]=D.fields[key],str=atob(b),bytes=Uint8Array.from(str,c=>c.charCodeAt(0));cache.set(key,[scale,new Int16Array(bytes.buffer)])}return cache.get(key)}
 function series(key,t,c){const [scale,a]=field(key),out=new Float64Array(cnt);for(let i=0;i<cnt;i++){let k=(t*cnt+i)*2;out[i]=scale*(c===2?Math.hypot(a[k],a[k+1]):a[k+c])}return out}
-function rgb(z,err){let a=err?[255,249,222]:[245,247,248],b=err?[144,32,34]:z<0?[21,84,143]:[185,67,40],k=Math.min(1,Math.abs(z));return 'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(',')+')'}
-function map(id,a,lim,err,cut){let can=$(id),g=can.getContext('2d'),lo=19,size=230,dx=size/64;g.clearRect(0,0,270,270);g.save();g.beginPath();g.arc(lo+size/2,lo+size/2,size/2,0,Math.PI*2);g.clip();g.fillStyle=rgb(0,err);g.fillRect(lo,lo,size,size);for(let j=0;j<65;j++)for(let i=0;i<65;i++){const k=idx[j*65+i];if(k<0)continue;g.fillStyle=rgb(a[k]/lim,err);g.fillRect(lo+(i-.5)*dx,lo+(64-j-.5)*dx,dx+.24,dx+.24)}g.beginPath();g.setLineDash([4,3]);g.lineWidth=2;g.strokeStyle='#171717';g.moveTo(lo+(cut+32)*dx,lo);g.lineTo(lo+(cut+32)*dx,lo+size);g.stroke();g.restore();g.strokeStyle='#516b79';g.beginPath();g.arc(lo+size/2,lo+size/2,size/2,0,Math.PI*2);g.stroke();g.font='13px sans-serif';g.fillStyle='#28465d';g.fillText('y',131,14);g.fillText('x',254,138);g.fillText('−1',10,263);g.fillText('0',131,263);g.fillText('1',245,263)}
+// Matplotlib's 256 sRGB samples, ordered from zero to maximum absolute error.
+const infernoColors=`
+  #000004 #010005 #010106 #010108 #02010a #02020c #02020e #030210 #040312 #040314 #050417 #060419
+  #07051b #08051d #09061f #0a0722 #0b0724 #0c0826 #0d0829 #0e092b #10092d #110a30 #120a32 #140b34
+  #150b37 #160b39 #180c3c #190c3e #1b0c41 #1c0c43 #1e0c45 #1f0c48 #210c4a #230c4c #240c4f #260c51
+  #280b53 #290b55 #2b0b57 #2d0b59 #2f0a5b #310a5c #320a5e #340a5f #360961 #380962 #390963 #3b0964
+  #3d0965 #3e0966 #400a67 #420a68 #440a68 #450a69 #470b6a #490b6a #4a0c6b #4c0c6b #4d0d6c #4f0d6c
+  #510e6c #520e6d #540f6d #550f6d #57106e #59106e #5a116e #5c126e #5d126e #5f136e #61136e #62146e
+  #64156e #65156e #67166e #69166e #6a176e #6c186e #6d186e #6f196e #71196e #721a6e #741a6e #751b6e
+  #771c6d #781c6d #7a1d6d #7c1d6d #7d1e6d #7f1e6c #801f6c #82206c #84206b #85216b #87216b #88226a
+  #8a226a #8c2369 #8d2369 #8f2469 #902568 #922568 #932667 #952667 #972766 #982766 #9a2865 #9b2964
+  #9d2964 #9f2a63 #a02a63 #a22b62 #a32c61 #a52c60 #a62d60 #a82e5f #a92e5e #ab2f5e #ad305d #ae305c
+  #b0315b #b1325a #b3325a #b43359 #b63458 #b73557 #b93556 #ba3655 #bc3754 #bd3853 #bf3952 #c03a51
+  #c13a50 #c33b4f #c43c4e #c63d4d #c73e4c #c83f4b #ca404a #cb4149 #cc4248 #ce4347 #cf4446 #d04545
+  #d24644 #d34743 #d44842 #d54a41 #d74b3f #d84c3e #d94d3d #da4e3c #db503b #dd513a #de5238 #df5337
+  #e05536 #e15635 #e25734 #e35933 #e45a31 #e55c30 #e65d2f #e75e2e #e8602d #e9612b #ea632a #eb6429
+  #eb6628 #ec6726 #ed6925 #ee6a24 #ef6c23 #ef6e21 #f06f20 #f1711f #f1731d #f2741c #f3761b #f37819
+  #f47918 #f57b17 #f57d15 #f67e14 #f68013 #f78212 #f78410 #f8850f #f8870e #f8890c #f98b0b #f98c0a
+  #f98e09 #fa9008 #fa9207 #fa9407 #fb9606 #fb9706 #fb9906 #fb9b06 #fb9d07 #fc9f07 #fca108 #fca309
+  #fca50a #fca60c #fca80d #fcaa0f #fcac11 #fcae12 #fcb014 #fcb216 #fcb418 #fbb61a #fbb81d #fbba1f
+  #fbbc21 #fbbe23 #fac026 #fac228 #fac42a #fac62d #f9c72f #f9c932 #f9cb35 #f8cd37 #f8cf3a #f7d13d
+  #f7d340 #f6d543 #f6d746 #f5d949 #f5db4c #f4dd4f #f4df53 #f4e156 #f3e35a #f3e55d #f2e661 #f2e865
+  #f2ea69 #f1ec6d #f1ed71 #f1ef75 #f1f179 #f2f27d #f2f482 #f3f586 #f3f68a #f4f88e #f5f992 #f6fa96
+  #f8fb9a #f9fc9d #fafda1 #fcffa4
+`.trim().split(/\s+/);
+const legendContext=$('errorScale').getContext('2d');
+infernoColors.forEach((color,i)=>{
+  legendContext.fillStyle=color;
+  legendContext.fillRect(i,0,1,1);
+});
+function rgb(z,err){
+  if(err) return infernoColors[Math.min(255,Math.floor(256*Math.max(0,z)))];
+  const a=[245,247,248], b=z<0?[21,84,143]:[185,67,40], k=Math.min(1,Math.abs(z));
+  return 'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(',')+')';
+}
+function map(id,a,lim,err,cut){let can=$(id),g=can.getContext('2d'),lo=19,size=230,dx=size/64;g.clearRect(0,0,270,270);g.save();g.beginPath();g.arc(lo+size/2,lo+size/2,size/2,0,Math.PI*2);g.clip();g.fillStyle=rgb(0,err);g.fillRect(lo,lo,size,size);for(let j=0;j<65;j++)for(let i=0;i<65;i++){const k=idx[j*65+i];if(k<0)continue;g.fillStyle=rgb(a[k]/lim,err);g.fillRect(lo+(i-.5)*dx,lo+(64-j-.5)*dx,dx+.24,dx+.24)}g.beginPath();g.setLineDash([4,3]);g.lineWidth=2;g.strokeStyle='#171717';g.moveTo(lo+(cut+32)*dx,lo);g.lineTo(lo+(cut+32)*dx,lo+size);if(err){g.lineWidth=3;g.strokeStyle='#fff';g.stroke();g.lineWidth=1;g.strokeStyle='#171717'}g.stroke();g.restore();g.strokeStyle='#516b79';g.beginPath();g.arc(lo+size/2,lo+size/2,size/2,0,Math.PI*2);g.stroke();g.font='13px sans-serif';g.fillStyle='#28465d';g.fillText('y',131,14);g.fillText('x',254,138);g.fillText('−1',10,263);g.fillText('0',131,263);g.fillText('1',245,263)}
 function profile(a,b,ix,c){let can=$('profile'),g=can.getContext('2d'),h=Math.sqrt(1-(ix/32)**2),data=[[-h,0,0]];for(let iy=-32;iy<=32;iy++){let k=idx[(iy+32)*65+ix+32];if(k>=0)data.push([iy/32,a[k],b[k]])}data.push([h,0,0]);let top=Math.max(.001,...data.flatMap(d=>d.slice(1))),bottom=Math.min(-.001,...data.flatMap(d=>d.slice(1)));let X=y=>60+(y+1)*400,Y=v=>159-(v-bottom)/(top-bottom)*134;g.clearRect(0,0,900,205);g.font='14px sans-serif';for(let j=0;j<4;j++){let v=bottom+(top-bottom)*j/3;g.fillStyle='#3e596c';g.fillText(num(v,3),5,Y(v)+4);g.strokeStyle='#d1dade';g.beginPath();g.moveTo(60,Y(v));g.lineTo(860,Y(v));g.stroke()}for(const [k,col,dash] of [[1,'#12568b',[]],[2,'#b24919',[9,5]]]){g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=2.7;g.beginPath();data.forEach((d,i)=>i?g.lineTo(X(d[0]),Y(d[k])):g.moveTo(X(d[0]),Y(d[k])));g.stroke()}g.setLineDash([]);for(let y of [-1,-.5,0,.5,1])g.fillText(y,X(y)-5,185);g.fillText('y',880,185)}
-function draw(){let m=$('model').value,s=$('seed').value,f=$('case').value,t=+$('time').value,c=+$('component').value,x=+$('cut').value,a=series('p3_'+f,t,c),b=series(m+'_'+s+'_'+f,t,c),e=a.map((v,i)=>Math.abs(v-b[i])),max=Math.max(...a.map(Math.abs),...b.map(Math.abs)),em=Math.max(...e);map('refMap',a,max||1,false,x);map('predMap',b,max||1,false,x);map('errMap',e,em||1,true,x);profile(a,b,x,c);$('cutVal').textContent=num(x/32,4);$('cutTitle').textContent='x = '+num(x/32,4)+'에서의 '+['수평 속도 u','수직 속도 v','속력 |U|'][c];$('predCaption').textContent=names[m]+' · 예측';$('scales').textContent='속도 색 범위  파랑 −'+num(max)+' / 흰색 0 / 주황 +'+num(max)+'    ·    절대 차이 색 범위  연노랑 0 / 진한 빨강 '+num(em,4)}
+function draw(){let m=$('model').value,s=$('seed').value,f=$('case').value,t=+$('time').value,c=+$('component').value,x=+$('cut').value,a=series('p3_'+f,t,c),b=series(m+'_'+s+'_'+f,t,c),e=a.map((v,i)=>Math.abs(v-b[i])),max=Math.max(...a.map(Math.abs),...b.map(Math.abs)),em=Math.max(...e);map('refMap',a,max||1,false,x);map('predMap',b,max||1,false,x);map('errMap',e,em||1,true,x);profile(a,b,x,c);$('cutVal').textContent=num(x/32,4);$('cutTitle').textContent='x = '+num(x/32,4)+'에서의 '+['수평 속도 u','수직 속도 v','속력 |U|'][c];$('predCaption').textContent=names[m]+' · 예측';$('scales').textContent='속도 색 범위  파랑 −'+num(max)+' / 흰색 0 / 주황 +'+num(max);$('errorMax').textContent=num(em,4)}
 const fieldTime=$('time');
 function atFinalTime(){return fieldTime.selectedIndex===fieldTime.options.length-1}
 function stopPlay(){
